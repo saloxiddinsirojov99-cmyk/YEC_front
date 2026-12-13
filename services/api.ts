@@ -28,7 +28,12 @@ export const BACKEND_ROOT_URL = (
   .replace(/\/+$/, '')
   .replace(/\/api(\/v1)?\/?$/, '');
 
-export const ASSETS_CDN_URL = (process.env.NEXT_PUBLIC_ASSETS_URL || '')
+const DEFAULT_ASSETS_CDN_URL = 'https://pub-2f1daf6d3e1b4227ae03656d14e2cccb.r2.dev';
+
+export const ASSETS_CDN_URL = (
+  process.env.NEXT_PUBLIC_ASSETS_URL ||
+  DEFAULT_ASSETS_CDN_URL
+)
   .trim()
   .replace(/\/+$/, '');
 

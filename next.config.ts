@@ -44,7 +44,12 @@ const nextConfig: NextConfig = {
       .replace(/\/+$/, '')
       .replace(/\/api(\/v1)?\/?$/, '');
 
-    const assetsCdnUrl = process.env.NEXT_PUBLIC_ASSETS_URL?.trim().replace(/\/+$/, '');
+    const assetsCdnUrl = (
+      process.env.NEXT_PUBLIC_ASSETS_URL ||
+      'https://pub-2f1daf6d3e1b4227ae03656d14e2cccb.r2.dev'
+    )
+      .trim()
+      .replace(/\/+$/, '');
 
     const rules = [
       {
