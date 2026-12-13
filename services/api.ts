@@ -335,9 +335,9 @@ export function getImageUrl(path: string | null | undefined): string | null {
     relativePath = `/${relativePath}`;
   }
 
-  // Server uploads - convert to full URL with backend base
+  // Server uploads - route through frontend /uploads proxy (Render primary + legacy fallback)
   if (relativePath.startsWith('/uploads/')) {
-    return `${BACKEND_ROOT_URL}${relativePath}`;
+    return relativePath;
   }
 
   // Double check if it's an image that we know is local

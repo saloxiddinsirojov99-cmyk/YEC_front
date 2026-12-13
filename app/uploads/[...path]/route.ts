@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 
 const DEFAULT_BACKEND_URL = 'https://yec-market-backend.onrender.com';
+const DEFAULT_LEGACY_ASSETS_URL = 'https://yec-sallers.vercel.app';
 const MAX_PROXY_RETRIES = 1;
 const RETRYABLE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const RETRYABLE_STATUSES = new Set([500, 502, 503, 504]);
@@ -44,26 +45,25 @@ const getBackendUrl = (request: NextRequest) => {
   return DEFAULT_BACKEND_URL;
 };
 
-async function proxyUploads(
-  request: NextRequest,
-  pathSegments: string[],
-): Promise<NextResponse> {
-  const backendBase = getBackendUrl(request);
-  const reqUrl = new URL(request.url);
-  const targetUrl = new URL(backendBase);
-  const encodedPath = pathSegments
-    .filter(Boolean)
-    .map((segment) => encodeURIComponent(segment))
-    .join('/');
+const getLegacyAssetsUrl = () => {
+  const configured =
+    process.env.LEGACY_ASSETS_URL?.trim() ||
+    process.env.NEXT_PUBLIC_LEGACY_ASSETS_URL?.trim();
+  return (configured || DEFAULT_LEGACY_ASSETS_URL).replace(/\/+$/, '');
+};
+
+async function fetchUploadFromBase(
+  baseUrl: string,
+  encodedPath: string,
+  search: string,
+  method: string,
+  headers: Headers,
+  body: ArrayBuffer | undefined,
+): Promise<Response | null> {
+  const targetUrl = new URL(baseUrl);
   targetUrl.pathname = encodedPath ? `/uploads/${encodedPath}` : '/uploads';
-  targetUrl.search = reqUrl.search;
+  targetUrl.search = search;
 
-  const headers = new Headers(request.headers);
-  headers.delete('host');
-
-  const method = request.method.toUpperCase();
-  const body =
-    method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
   const retryable = RETRYABLE_METHODS.has(method);
 
   for (let attempt = 0; attempt <= MAX_PROXY_RETRIES; attempt += 1) {
@@ -89,29 +89,77 @@ async function proxyUploads(
         continue;
       }
 
-      const responseHeaders = new Headers(upstream.headers);
-      responseHeaders.delete('content-encoding');
-      responseHeaders.delete('content-length');
-
-      return new NextResponse(upstream.body, {
-        status: upstream.status,
-        headers: responseHeaders,
-      });
-    } catch (err) {
+      return upstream;
+    } catch {
       const shouldRetry = retryable && attempt < MAX_PROXY_RETRIES;
       if (shouldRetry) {
         await sleep(300 * (attempt + 1));
         continue;
       }
-
-      console.error('Uploads proxy error:', err);
-      return new NextResponse('Uploads service unavailable', { status: 503 });
+      return null;
     } finally {
       clearTimeout(timeout);
     }
   }
 
-  return new NextResponse('Uploads service unavailable', { status: 503 });
+  return null;
+}
+
+async function proxyUploads(
+  request: NextRequest,
+  pathSegments: string[],
+): Promise<NextResponse> {
+  const backendBase = getBackendUrl(request);
+  const legacyBase = getLegacyAssetsUrl();
+  const reqUrl = new URL(request.url);
+  const encodedPath = pathSegments
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+
+  const headers = new Headers(request.headers);
+  headers.delete('host');
+
+  const method = request.method.toUpperCase();
+  const body =
+    method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
+
+  let upstream = await fetchUploadFromBase(
+    backendBase,
+    encodedPath,
+    reqUrl.search,
+    method,
+    headers,
+    body,
+  );
+
+  // If Render ephemeral /uploads returns 404 or is unavailable, fall back to legacy assets host
+  if ((!upstream || upstream.status === 404 || upstream.status >= 500) && legacyBase !== backendBase) {
+    const fallbackUpstream = await fetchUploadFromBase(
+      legacyBase,
+      encodedPath,
+      reqUrl.search,
+      method,
+      headers,
+      body,
+    );
+    if (fallbackUpstream && fallbackUpstream.status < 500) {
+      upstream = fallbackUpstream;
+    }
+  }
+
+  if (!upstream) {
+    return new NextResponse('Uploads service unavailable', { status: 503 });
+  }
+
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.delete('content-encoding');
+  responseHeaders.delete('content-length');
+
+  return new NextResponse(upstream.body, {
+    status: upstream.status,
+    headers: responseHeaders,
+  });
 }
 
 export async function GET(
