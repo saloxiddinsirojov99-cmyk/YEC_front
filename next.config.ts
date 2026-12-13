@@ -4,6 +4,15 @@ import path from 'path';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'yec-market-backend.onrender.com',
+        pathname: '/**',
+      },
+    ],
+  },
   experimental: {
     webpackBuildWorker: false,
   },

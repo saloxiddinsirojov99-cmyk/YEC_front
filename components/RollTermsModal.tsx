@@ -9,12 +9,31 @@ interface RollTermsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  isPrayer?: boolean;
+  isRoll?: boolean;
 }
 
-export default function RollTermsModal({ isOpen, onClose, onConfirm }: RollTermsModalProps) {
+export default function RollTermsModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  isPrayer = false,
+  isRoll = true,
+}: RollTermsModalProps) {
   const [agreed, setAgreed] = useState(false);
 
   if (!isOpen) return null;
+
+  const titleText = isPrayer
+    ? 'Joynamoz buyurtma shartlari'
+    : isRoll
+      ? 'Metraj gilam buyurtma shartlari'
+      : 'Gilam buyurtma shartlari';
+
+  const subtitleText =
+    !isPrayer && isRoll
+      ? "Ushbu buyurtma uchun maxsus kesish shartlari qo'llaniladi"
+      : "Ushbu buyurtma uchun tayyorlash va yetkazish shartlari qo'llaniladi";
 
   return (
     <Portal>
@@ -35,8 +54,8 @@ export default function RollTermsModal({ isOpen, onClose, onConfirm }: RollTerms
                   <ClipboardList className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-white">?? Metraj gilam buyurtma shartlari</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Ushbu buyurtma uchun maxsus kesish shartlari qo&apos;llaniladi</p>
+                  <h3 className="text-xl font-serif font-bold text-white">{titleText}</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">{subtitleText}</p>
                 </div>
               </div>
 
@@ -44,7 +63,7 @@ export default function RollTermsModal({ isOpen, onClose, onConfirm }: RollTerms
               <div className="max-h-[350px] overflow-y-auto pr-2 space-y-3.5 mb-6 text-sm text-slate-300 scrollbar-thin scrollbar-thumb-white/10">
                 <div className="flex items-start gap-3">
                   <span className="text-emerald-400 mt-0.5 font-bold">✅</span>
-                  <p>Buyurtma tasdiqlangandan so&apos;ng ishlab chiqarish yoki tayyorlash jarayoni boshlanadi.</p>
+                  <p>Buyurtma tasdiqlangandan so&apos;ng tayyorlash jarayoni boshlanadi.</p>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="text-emerald-400 mt-0.5 font-bold">✅</span>
