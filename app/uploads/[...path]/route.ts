@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 
 const DEFAULT_BACKEND_URL = 'https://yec-market-backend.onrender.com';
-const DEFAULT_LEGACY_ASSETS_URL = 'https://yec-sallers.vercel.app';
 const MAX_PROXY_RETRIES = 1;
 const RETRYABLE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const RETRYABLE_STATUSES = new Set([500, 502, 503, 504]);
@@ -43,13 +42,6 @@ const getBackendUrl = (request: NextRequest) => {
   }
 
   return DEFAULT_BACKEND_URL;
-};
-
-const getLegacyAssetsUrl = () => {
-  const configured =
-    process.env.LEGACY_ASSETS_URL?.trim() ||
-    process.env.NEXT_PUBLIC_LEGACY_ASSETS_URL?.trim();
-  return (configured || DEFAULT_LEGACY_ASSETS_URL).replace(/\/+$/, '');
 };
 
 async function fetchUploadFromBase(
@@ -110,7 +102,6 @@ async function proxyUploads(
   pathSegments: string[],
 ): Promise<NextResponse> {
   const backendBase = getBackendUrl(request);
-  const legacyBase = getLegacyAssetsUrl();
   const reqUrl = new URL(request.url);
   const encodedPath = pathSegments
     .filter(Boolean)
@@ -124,7 +115,7 @@ async function proxyUploads(
   const body =
     method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
 
-  let upstream = await fetchUploadFromBase(
+  const upstream = await fetchUploadFromBase(
     backendBase,
     encodedPath,
     reqUrl.search,
@@ -132,21 +123,6 @@ async function proxyUploads(
     headers,
     body,
   );
-
-  // If Render ephemeral /uploads returns 404 or is unavailable, fall back to legacy assets host
-  if ((!upstream || upstream.status === 404 || upstream.status >= 500) && legacyBase !== backendBase) {
-    const fallbackUpstream = await fetchUploadFromBase(
-      legacyBase,
-      encodedPath,
-      reqUrl.search,
-      method,
-      headers,
-      body,
-    );
-    if (fallbackUpstream && fallbackUpstream.status < 500) {
-      upstream = fallbackUpstream;
-    }
-  }
 
   if (!upstream) {
     return new NextResponse('Uploads service unavailable', { status: 503 });
