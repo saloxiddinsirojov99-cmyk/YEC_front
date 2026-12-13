@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         hostname: 'yec-market-backend.onrender.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '**.r2.dev',
+        pathname: '/**',
+      },
     ],
   },
   experimental: {

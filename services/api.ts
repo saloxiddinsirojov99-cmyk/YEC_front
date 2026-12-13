@@ -28,6 +28,10 @@ export const BACKEND_ROOT_URL = (
   .replace(/\/+$/, '')
   .replace(/\/api(\/v1)?\/?$/, '');
 
+export const ASSETS_CDN_URL = (process.env.NEXT_PUBLIC_ASSETS_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
 /**
  * Normalizes API URL ensuring proper /api/v1 prefix without duplicate /api/api
  */
@@ -303,7 +307,11 @@ export function getImageUrl(path: string | null | undefined): string | null {
   const withoutLeading = normalized.replace(/^\/+/, '');
   const lowerWithoutLeading = withoutLeading.toLowerCase();
 
-  // Frontend public assets - MUST return relative path WITHOUT backend prefix
+  // Frontend public assets - use R2 CDN for /images/collections/* when configured
+  if (lowerWithoutLeading.startsWith('images/collections/')) {
+    return ASSETS_CDN_URL ? `${ASSETS_CDN_URL}/${withoutLeading}` : `/${withoutLeading}`;
+  }
+
   if (
     lowerWithoutLeading.startsWith('images/') ||
     lowerWithoutLeading.startsWith('logo') ||
@@ -335,9 +343,9 @@ export function getImageUrl(path: string | null | undefined): string | null {
     relativePath = `/${relativePath}`;
   }
 
-  // Server uploads - route through frontend /uploads proxy (Render primary + legacy fallback)
+  // Server uploads - use R2 CDN when configured, otherwise frontend /uploads proxy
   if (relativePath.startsWith('/uploads/')) {
-    return relativePath;
+    return ASSETS_CDN_URL ? `${ASSETS_CDN_URL}${relativePath}` : relativePath;
   }
 
   // Double check if it's an image that we know is local
