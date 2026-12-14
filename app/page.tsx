@@ -78,32 +78,44 @@ export default function HomePage() {
 
   useEffect(() => {
     setMounted(true);
+    let cancelled = false;
+
+    const pickPreview = (list: Carpet[]) =>
+      list.find((item) => item.images && item.images.length > 0 && item.images[0]) ?? list[0];
+
+    const buildCategoryPreviewMap = (cats: Category[], pool: Carpet[]) => {
+      const grouped = pool.reduce((acc, carpet) => {
+        const key = carpet.categoryId;
+        if (!acc[key]) acc[key] = [];
+        acc[key].push(carpet);
+        return acc;
+      }, {} as Record<string, Carpet[]>);
+
+      const previewMap: Record<string, Carpet> = {};
+      cats.slice(0, 12).forEach((category) => {
+        const list = grouped[category.id] ?? [];
+        const preview = list.length ? pickPreview(list) : undefined;
+        if (preview) previewMap[category.id] = preview;
+      });
+      return previewMap;
+    };
+
     const load = async () => {
       try {
         setLoading(true);
 
-        const [latestRes, popularRes, prayerRes, ovalRes, categoriesRes, heroVarietyRes, mostSearchedRes, rollRes, heroRes] =
-          await Promise.allSettled([
-            getCarpets({ page: 1, limit: 8, kind: 'carpet' }),
-            getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
-            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
-            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
-            getCategories(),
-            getCarpets({ page: 1, limit: 1000, showAll: true }), // Fetch more for hero variety
-            getCarpets({ page: 1, limit: 8, sortBy: 'oldest', kind: 'carpet' }),
-            getCarpets({ page: 1, limit: 8, kind: 'roll' }),
-            getCarpets({ page: 1, limit: 50, search: '[HERO]', showAll: true }), // Explicit admin-selected hero carpets
-          ]);
+        // Phase 1 (Priority 1 & 2): Critical Hero + Above-the-fold first 8 carpets + Categories
+        const [latestRes, heroRes, categoriesRes] = await Promise.allSettled([
+          getCarpets({ page: 1, limit: 8, kind: 'carpet' }),
+          getCarpets({ page: 1, limit: 12, search: '[HERO]', showAll: true }),
+          getCategories(),
+        ]);
+
+        if (cancelled) return;
 
         const latest = latestRes.status === 'fulfilled' ? (latestRes.value.items ?? []) : [];
-        const poolForHero = heroVarietyRes.status === 'fulfilled' ? (heroVarietyRes.value.items ?? []) : latest;
-        const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
-        const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
-        const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
-        const rawCategories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
-        const mostSearched = mostSearchedRes.status === 'fulfilled' ? (mostSearchedRes.value.items ?? []) : [];
-        const roll = rollRes.status === 'fulfilled' ? (rollRes.value.items ?? []) : [];
         const heroItems = heroRes.status === 'fulfilled' ? (heroRes.value.items ?? []) : [];
+        const rawCategories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
 
         const filteredCategories = rawCategories.filter(
           (category) =>
@@ -111,57 +123,71 @@ export default function HomePage() {
         );
 
         setLatestCarpets(latest);
-        setMostSearchedCarpets(mostSearched);
+        setCarpetCatalog(latest);
         setExplicitHeroList(heroItems);
-        setHeroPool(poolForHero);
+        setHeroPool(latest);
+        setCategories(filteredCategories);
+        setCategoryCarpets(buildCategoryPreviewMap(filteredCategories, latest));
+        setLoading(false);
+
+        // Phase 2 (Priority 3 & 4): Middle & bottom sections loaded progressively
+        const [popularRes, prayerRes, ovalRes, mostSearchedRes, rollRes] =
+          await Promise.allSettled([
+            getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
+            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
+            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
+            getCarpets({ page: 1, limit: 8, sortBy: 'oldest', kind: 'carpet' }),
+            getCarpets({ page: 1, limit: 8, kind: 'roll' }),
+          ]);
+
+        if (cancelled) return;
+
+        const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
+        const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
+        const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
+        const mostSearched = mostSearchedRes.status === 'fulfilled' ? (mostSearchedRes.value.items ?? []) : [];
+        const roll = rollRes.status === 'fulfilled' ? (rollRes.value.items ?? []) : [];
+
         setPopularCarpets(popular);
         setPrayerMats(prayer);
         setOvalCarpets(oval);
+        setMostSearchedCarpets(mostSearched);
         setRollCarpets(roll);
-        setCarpetCatalog(latest); 
-        setCategories(filteredCategories);
 
-        const grouped = latest.reduce((acc, carpet) => {
-          const key = carpet.categoryId;
-          if (!acc[key]) acc[key] = [];
-          acc[key].push(carpet);
-          return acc;
-        }, {} as Record<string, Carpet[]>);
-
-        const pickPreview = (list: Carpet[]) =>
-          list.find((item) => item.images && item.images.length > 0 && item.images[0]) ?? list[0];
+        const combinedPool = [...latest, ...popular, ...mostSearched];
+        setHeroPool(combinedPool);
 
         const previewTargets = filteredCategories.slice(0, 12);
-        const previewMap: Record<string, Carpet> = {};
-
-        previewTargets.forEach((category) => {
-          const list = grouped[category.id] ?? [];
-          const preview = list.length ? pickPreview(list) : undefined;
-          if (preview) previewMap[category.id] = preview;
-        });
+        const previewMap = buildCategoryPreviewMap(filteredCategories, combinedPool);
+        setCategoryCarpets(previewMap);
 
         const missing = previewTargets.filter((category) => !previewMap[category.id]);
         if (missing.length > 0) {
           const missingRes = await Promise.allSettled(
-            missing.map((category) => getCarpets({ page: 1, limit: 6, categoryId: category.id })),
+            missing.map((category) => getCarpets({ page: 1, limit: 4, categoryId: category.id })),
           );
+          if (cancelled) return;
 
+          const updatedMap = { ...previewMap };
           missingRes.forEach((res, index) => {
             if (res.status !== 'fulfilled') return;
             const candidate = pickPreview(res.value.items ?? []);
-            if (candidate) previewMap[missing[index].id] = candidate;
+            if (candidate) updatedMap[missing[index].id] = candidate;
           });
+          setCategoryCarpets(updatedMap);
         }
-
-        setCategoryCarpets(previewMap);
       } catch (err) {
-        toast.error(getErrorMessage(err));
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          toast.error(getErrorMessage(err));
+          setLoading(false);
+        }
       }
     };
 
     void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -300,7 +326,7 @@ export default function HomePage() {
               Barchasini ko'rish <span>-&gt;</span>
             </Link>
           </SectionHeading>
-          <CarpetList carpets={latestCarpets} loading={loading} emptyText="Yangi gilamlar topilmadi." />
+          <CarpetList carpets={latestCarpets} loading={loading} priorityCount={4} emptyText="Yangi gilamlar topilmadi." />
         </SectionReveal>
       </section>
 
@@ -389,6 +415,11 @@ export default function HomePage() {
                         <img
                           src={getImageUrl(preview?.images?.[0]) || fallbackCategoryImage}
                           alt={category.name}
+                          width={320}
+                          height={400}
+                          loading="lazy"
+                          decoding="async"
+                          fetchPriority="low"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-115"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-amber-950/80 via-transparent to-transparent opacity-80" />
@@ -465,6 +496,11 @@ export default function HomePage() {
                           <img
                             src={getPrimaryCarpetImage(carpet).primary}
                             alt={carpet.name}
+                            width={300}
+                            height={400}
+                            loading="lazy"
+                            decoding="async"
+                            fetchPriority="low"
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         </div>

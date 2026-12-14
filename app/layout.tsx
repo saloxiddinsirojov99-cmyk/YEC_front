@@ -22,6 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="uz" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://pub-2f1daf6d3e1b4227ae03656d14e2cccb.r2.dev" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://pub-2f1daf6d3e1b4227ae03656d14e2cccb.r2.dev" />
+        <link rel="preconnect" href="https://yec-market-backend.onrender.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://yec-market-backend.onrender.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

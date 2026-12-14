@@ -24,9 +24,10 @@ import ConfirmDeleteModal from '@/components/ConfirmDeleteModal';
 
 type Props = {
   carpet: Carpet & { likes?: number }; // Fallback optional likes just in case
+  priority?: boolean;
 };
 
-export default function CarpetCard({ carpet }: Props) {
+export default function CarpetCard({ carpet, priority = false }: Props) {
   const router = useRouter();
   const [showToast, setShowToast] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -56,9 +57,11 @@ export default function CarpetCard({ carpet }: Props) {
   );
   const adminEditUrl = useMemo(() => buildAdminCarpetEditUrl(carpet), [carpet]);
   const [imageSrc, setImageSrc] = useState(imageCandidate.primary);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     setImageSrc(imageCandidate.primary);
+    setImageLoaded(false);
   }, [imageCandidate.primary]);
   
   const openDetail = () => {
@@ -238,13 +241,20 @@ export default function CarpetCard({ carpet }: Props) {
           Buyurtmangiz savatingizga qo&apos;shildi
         </div>
       ) : null}
-      <div className="relative aspect-[3/4] overflow-hidden sm:aspect-[4/5]">
+      <div className="relative aspect-[3/4] overflow-hidden bg-slate-100 sm:aspect-[4/5]">
+        {!imageLoaded && (
+          <div className="absolute inset-0 animate-pulse bg-slate-200/70" aria-hidden="true" />
+        )}
         <img
           src={imageSrc}
           alt={carpet.name}
-          loading="lazy"
-          decoding="async"
+          width={400}
+          height={500}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'low'}
+          decoding={priority ? 'sync' : 'async'}
           draggable={false}
+          onLoad={() => setImageLoaded(true)}
           onError={() => {
             if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
               setImageSrc(imageCandidate.fallback);
@@ -253,8 +263,11 @@ export default function CarpetCard({ carpet }: Props) {
             if (imageSrc !== FALLBACK_CARPET_IMAGE) {
               setImageSrc(FALLBACK_CARPET_IMAGE);
             }
+            setImageLoaded(true);
           }}
-          className="h-full w-full object-contain bg-slate-50 transition-transform duration-700 ease-premium-in-out group-hover:scale-105"
+          className={`h-full w-full object-contain bg-slate-50 transition-all duration-500 ease-premium-in-out group-hover:scale-105 ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 

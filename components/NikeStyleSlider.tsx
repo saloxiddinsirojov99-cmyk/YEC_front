@@ -166,8 +166,13 @@ function SlideImageComponent({ carpet, activeImageIndex }: SlideImageProps) {
     >
        <img
          src={imgUrl}
+         width={500}
+         height={500}
+         loading="eager"
+         fetchPriority="high"
+         decoding="sync"
          className="w-full h-auto object-contain max-h-[300px] sm:max-h-[350px] md:max-h-[420px] lg:max-h-[480px] drop-shadow-[0_20px_20px_rgba(0,0,0,0.4)]"
-         alt="Featured premium carpet"
+         alt={carpet?.name || 'Featured premium carpet'}
        />
        {/* Bellow shadow for depth */}
        <div className="absolute -bottom-8 w-[80%] h-6 bg-black/40 blur-xl rounded-[100%] pointer-events-none" />
@@ -264,50 +269,7 @@ export default function NikeStyleSlider({ carpets }: NikeStyleSliderProps) {
 
   const styleProps = getStyleProps(catName);
 
-  // Background color extraction
-  useEffect(() => {
-    if (!currentImgUrl) return;
-    if (bgColors[currentIndex]) return;
-
-    const img = new window.Image();
-    img.crossOrigin = "Anonymous"; 
-    img.src = currentImgUrl;
-    
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        if (!context) return;
-        canvas.width = 64;
-        canvas.height = 64;
-        context.drawImage(img, 0, 0, 64, 64);
-        const data = context.getImageData(0, 0, 64, 64).data;
-        let r = 0, g = 0, b = 0, count = 0;
-        
-        for (let i = 0; i < data.length; i += 16) { 
-          if(data[i+3] > 128) { 
-            const avg = (data[i] + data[i+1] + data[i+2]) / 3;
-            if(avg > 30 && avg < 240) { 
-              r += data[i];
-              g += data[i+1];
-              b += data[i+2];
-              count++;
-            }
-          }
-        }
-        
-        if (count > 0) {
-          const finalR = Math.floor((r / count) * 0.65);
-          const finalG = Math.floor((g / count) * 0.65);
-          const finalB = Math.floor((b / count) * 0.65);
-          setBgColors(prev => ({ ...prev, [currentIndex]: `rgb(${finalR}, ${finalG}, ${finalB})` }));
-        }
-      } catch (e) {
-        // Fallback
-      }
-    };
-  }, [currentImgUrl, currentIndex, bgColors]);
-
+  // Background color uses fast style fallback without triggering duplicate CORS image fetches
   const activeColor = bgColors[currentIndex] || styleProps.fallbackBg;
 
   // Open Edit Modal
@@ -462,8 +424,21 @@ export default function NikeStyleSlider({ carpets }: NikeStyleSliderProps) {
                 className="relative z-10 w-full max-w-[200px] sm:max-w-[280px] md:max-w-[420px] lg:max-w-[500px] mx-auto"
                 style={{ willChange: "transform, opacity" }}
               >
-                {currentCarpet && (
+                {currentCarpet ? (
                   <SlideImageComponent carpet={currentCarpet} activeImageIndex={activeImageIndex} />
+                ) : (
+                  <div className="w-full relative flex justify-center items-center rounded-[1.5rem]">
+                    <img
+                      src="/images/hero-carpet-green.png"
+                      width={500}
+                      height={500}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="sync"
+                      className="w-full h-auto object-contain max-h-[300px] sm:max-h-[350px] md:max-h-[420px] lg:max-h-[480px] drop-shadow-[0_20px_20px_rgba(0,0,0,0.4)]"
+                      alt="YEC Market"
+                    />
+                  </div>
                 )}
               </motion.div>
            </AnimatePresence>
