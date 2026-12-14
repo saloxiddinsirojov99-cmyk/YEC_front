@@ -8,6 +8,7 @@ import {
   getCartItems,
   getCartTotal,
   removeFromCart,
+  syncCartFromServer,
   updateCartQuantity,
   updateCartItemSize,
 } from '@/services/cart.service';
@@ -135,13 +136,16 @@ export default function CartPage() {
       setLoadingStock(false);
       return;
     }
-    const cartItems = getCartItems();
-    setItems(cartItems);
-    if (cartItems.length > 0) {
-      void fetchLatestStock(cartItems);
-    } else {
-      setLoadingStock(false);
-    }
+    const localItems = getCartItems();
+    setItems(localItems);
+    void syncCartFromServer().then((serverItems) => {
+      setItems(serverItems);
+      if (serverItems.length > 0) {
+        void fetchLatestStock(serverItems);
+      } else {
+        setLoadingStock(false);
+      }
+    });
   }, []);
 
   const total = getCartTotal(items);
