@@ -1,14 +1,21 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import MobileBottomNav from '@/components/MobileBottomNav';
+import MobileViewportGuard from '@/components/MobileViewportGuard';
 import AuthSessionGuard from '@/components/AuthSessionGuard';
 import ClientErrorBoundary from '@/components/ClientErrorBoundary';
 import PageLoader from '@/components/PageLoader';
 import PageTransitionWrapper from '@/components/PageTransitionWrapper';
 import { NotificationProvider } from '@/components/NotificationProvider';
 import '@/styles/globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: 'YEC Market',
@@ -39,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageLoader />
         </Suspense>
         <AuthSessionGuard />
+        <MobileViewportGuard />
         <NotificationProvider>
           <ClientErrorBoundary>
             <Navbar />
