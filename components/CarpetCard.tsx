@@ -274,7 +274,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
         {isAdmin ? (
           <button
             onClick={handleDelete}
-            className="absolute left-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-red-600/90 text-white shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-red-600 hover:scale-110 active:scale-95 sm:left-4 sm:top-4"
+            className="absolute left-3 top-12 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-red-600/90 text-white shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-red-600 hover:scale-110 active:scale-95 sm:left-4 sm:top-14"
             title="O'chirish"
           >
             <Trash2 size={16} />
@@ -331,38 +331,38 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
           </div>
         ) : null}
 
-        <div className="absolute bottom-4 left-4 right-4 z-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 line-clamp-1 mb-1">
+        <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 sm:bottom-4 sm:left-4 sm:right-4">
+          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/75 line-clamp-1 mb-0.5 sm:text-[10px] sm:tracking-[0.2em] sm:mb-1">
             {carpet.category?.name || 'YEC MARKET'}
           </p>
-          <h3 className="line-clamp-1 font-serif text-2xl font-bold text-white transition-colors duration-500 sm:text-3xl">
+          <h3 className="line-clamp-2 font-serif text-base font-bold leading-snug text-white transition-colors duration-500 sm:line-clamp-1 sm:text-3xl">
             {carpet.name}
           </h3>
         </div>
       </div>
 
-      <div className="p-5 sm:p-8 flex flex-col flex-1">
+      <div className="p-2.5 sm:p-8 flex flex-col flex-1">
         {resolvedSize ? (
-          <div className="mb-4">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-primary shadow-sm sm:px-3 sm:py-1.5 sm:text-xs">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="mb-2 sm:mb-4">
+            <div className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shadow-sm sm:gap-1.5 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs sm:tracking-widest">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="sm:h-[14px] sm:w-[14px]">
                 <path d="M4 9h16M4 15h16M2 4h20v16H2z"/>
               </svg>
               {resolvedSize}
             </div>
           </div>
         ) : null}
-        <div className="flex flex-col gap-4 mt-auto">
+        <div className="flex flex-col gap-2.5 sm:gap-4 mt-auto">
           <div className="flex items-end justify-between gap-2">
             <div className="min-w-0">
               {resolvedStock <= 0 ? (
-                <p className="text-lg font-bold tracking-tight text-ink/20 line-through sm:text-2xl">
+                <p className="text-sm font-bold tracking-tight text-ink/20 line-through sm:text-2xl">
                   {formatPrice(carpet.price)}{isRoll ? ' / m²' : ''}
                 </p>
               ) : (
                 <div className="max-w-full space-y-0.5 sm:space-y-1">
                   {!isRoll && resolvedStock > 0 && !isPrayer && pricePerM2 ? (
-                    <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-primary sm:text-xs sm:tracking-[0.14em] mb-0.5 sm:mb-1">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.06em] text-primary sm:text-xs sm:tracking-[0.14em] mb-0.5 sm:mb-1">
                       {formatPrice(Math.round(pricePerM2))} / m²
                     </p>
                   ) : null}
@@ -371,62 +371,21 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
                       {formatPrice(carpet.price)}{isRoll ? ' / m²' : ''}
                     </p>
                   ) : null}
-                  <p className="text-[18px] font-black leading-tight tracking-tight text-ink sm:text-3xl lg:text-[2.15rem]">
-                    {formatPrice(discountedPrice)}{isRoll ? <span className="text-xs sm:text-base font-bold text-ink/60 lowercase"> / m²</span> : ''}
+                  <p className="text-[15px] font-black leading-tight tracking-tight text-ink sm:text-3xl lg:text-[2.15rem]">
+                    {formatPrice(discountedPrice)}{isRoll ? <span className="text-[11px] sm:text-base font-bold text-ink/60 lowercase"> / m²</span> : ''}
                   </p>
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={resolvedStock <= 0 || isAdded}
-              title={resolvedStock <= 0 ? 'Mavjud emas' : isAdded ? 'Savatda' : "Savatga qo'shish"}
-              className={`sm:hidden inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2 transition-all ${
-                resolvedStock <= 0
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-ink/30'
-                  : isAdded
-                    ? 'cursor-not-allowed border-emerald-200 bg-emerald-100 text-emerald-700'
-                    : 'border-primary/30 bg-white text-primary hover:border-primary hover:bg-primary/5'
-              }`}
-              aria-label={resolvedStock <= 0 ? 'Mavjud emas' : isAdded ? 'Savatda' : "Savatga qo'shish"}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="9" cy="20" r="1.5" />
-                <circle cx="18" cy="20" r="1.5" />
-                <path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h9.5a1 1 0 0 0 1-.8L21 7H7" />
-              </svg>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
           </div>
 
           <div className={`${isPrayer ? 'block' : 'hidden'} sm:block space-y-1`}>
-            <p className="text-[11px] font-semibold tracking-wider uppercase text-ink/50 sm:text-xs sm:tracking-widest sm:text-ink/40 line-clamp-1">
+            <p className="text-[10px] font-semibold tracking-wider uppercase text-ink/50 sm:text-xs sm:tracking-widest sm:text-ink/40 line-clamp-1">
               Material: {carpet.material}
             </p>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
+          <div className="mt-1 sm:mt-5 flex flex-wrap gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={(event) => {
@@ -434,7 +393,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
                 event.stopPropagation();
                 openDetail();
               }}
-              className="btn-premium min-w-[85px] flex-1 !px-2 !py-2.5 text-[9px] font-black uppercase tracking-wider sm:min-w-[100px] sm:text-[10px]"
+              className="btn-premium min-w-0 flex-1 !px-1.5 !py-2 text-[10px] font-black uppercase tracking-wider sm:min-w-[100px] sm:!px-2 sm:!py-2.5 sm:text-[10px]"
             >
               Batafsil
             </button>
@@ -442,7 +401,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
               type="button"
               onClick={handleAddToCart}
               disabled={resolvedStock <= 0 || isAdded}
-              className={`flex min-w-[85px] flex-1 items-center justify-center rounded-xl px-2 py-2.5 text-[9px] font-black uppercase tracking-wider transition-all sm:min-w-[100px] sm:text-[10px] ${
+              className={`flex min-w-0 flex-1 items-center justify-center rounded-xl px-1.5 py-2 text-[10px] font-black uppercase tracking-wider transition-all sm:min-w-[100px] sm:px-2 sm:py-2.5 sm:text-[10px] ${
                 resolvedStock <= 0
                   ? 'cursor-not-allowed bg-slate-100 text-ink/30'
                   : isAdded
@@ -460,7 +419,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
                   event.stopPropagation();
                   router.push(adminEditUrl);
                 }}
-                className="flex min-w-full items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 px-2 py-2.5 text-[9px] font-black uppercase tracking-wider text-amber-700 transition-all hover:bg-amber-500 hover:text-white sm:text-[10px]"
+                className="flex min-w-full items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 px-2 py-2 text-[10px] font-black uppercase tracking-wider text-amber-700 transition-all hover:bg-amber-500 hover:text-white sm:py-2.5 sm:text-[10px]"
               >
                 Tahrirlash
               </button>

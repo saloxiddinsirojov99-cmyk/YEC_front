@@ -126,10 +126,15 @@
   .classic-carpet-card {
     background: white;
     border: 1px solid rgba(243, 156, 18, 0.08);
-    border-radius: 2.5rem; /* More oval-like edges */
+    border-radius: 1rem;
     box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
     transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
     overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .classic-carpet-card {
+      border-radius: 2.5rem; /* More oval-like edges */
+    }
   }
 
   .classic-carpet-card:hover {
@@ -192,7 +197,7 @@
 
   /* Missing Home Page & Section Utilities */
   .section-shell {
-    @apply mx-auto max-w-7xl px-6 md:px-12 lg:px-16;
+    @apply mx-auto max-w-7xl px-3 sm:px-6 md:px-12 lg:px-16;
   }
 
   .hero-premium {

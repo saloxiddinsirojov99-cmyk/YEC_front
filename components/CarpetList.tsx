@@ -29,7 +29,7 @@ function SkeletonCard() {
 export default function CarpetList({ carpets, loading = false, emptyText, priorityCount = 0 }: Props) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 6 }).map((_, index) => (
           <SkeletonCard key={index} />
         ))}

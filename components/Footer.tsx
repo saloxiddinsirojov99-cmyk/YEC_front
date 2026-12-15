@@ -20,7 +20,7 @@ export default function Footer() {
   };
 
   useEffect(() => {
-    if (!isHome || !footerRef.current) {
+    if (!isHome || !footerRef.current || window.innerWidth < 768) {
       if (footerRef.current) {
         footerRef.current.style.setProperty('--reveal-progress', '1');
       }
@@ -54,8 +54,8 @@ export default function Footer() {
   return (
     <footer
       ref={footerRef}
-      className={`relative overflow-hidden border-t border-white/10 bg-[#050b1a] text-white ${
-        isHome ? 'sticky bottom-0 -z-50 w-full' : ''
+      className={`relative overflow-hidden border-t border-white/10 bg-[#050b1a] text-white pb-20 md:pb-0 ${
+        isHome ? 'md:sticky md:bottom-0 md:-z-50 w-full' : ''
       }`}
       style={{
         // Set default variable to 1 for non-home pages

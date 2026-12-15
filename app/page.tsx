@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import CarpetList from '@/components/CarpetList';
 import CarpetCarousel from '@/components/CarpetCarousel';
 import NikeStyleSlider from '@/components/NikeStyleSlider';
+import MobileHomeView from '@/components/MobileHomeView';
 import { getCarpets, getCategories } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
@@ -305,7 +306,23 @@ export default function HomePage() {
   }, [explicitHeroList, heroPool, latestCarpets]);
 
   return (
-    <div className="relative z-10 bg-[#fbfbfd] space-y-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)] pb-12" suppressHydrationWarning>
+    <>
+      <MobileHomeView
+        loading={loading}
+        heroSlides={heroCarpets}
+        latestCarpets={latestCarpets}
+        mostSearchedCarpets={mostSearchedCarpets}
+        popularCarpets={popularCarpets}
+        prayerMats={prayerMats}
+        ovalCarpets={ovalCarpets}
+        rollCarpets={rollCarpets}
+        categories={categories}
+        categoryCarpets={categoryCarpets}
+        copied={copied}
+        onCopyPhone={copyToClipboard}
+      />
+
+      <div className="hidden md:block relative z-10 bg-[#fbfbfd] space-y-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)] pb-12" suppressHydrationWarning>
       {/* 1. Dynamic Hero Section (NikeStyleSlider) */}
       <section className="w-full">
         <SectionReveal animation="fade-up" className="w-full">
@@ -587,7 +604,7 @@ export default function HomePage() {
 
       <Link
         href="/cart"
-        className="group fixed bottom-6 right-6 z-[9999] inline-flex h-16 w-[110px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl transition hover:-translate-y-0.5"
+        className="hidden md:inline-flex group fixed bottom-6 right-6 z-[9999] h-16 w-[110px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl transition hover:-translate-y-0.5"
       >
         <svg className="h-8 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 10l2 10h8l2-10H6zM9 10V8a3 3 0 0 1 6 0v2M9 14h6M10 17h4" /></svg>
         {cartCount > 0 ? (
@@ -596,6 +613,7 @@ export default function HomePage() {
           </span>
         ) : null}
       </Link>
-    </div>
+      </div>
+    </>
   );
 }

@@ -19,6 +19,7 @@ import {
   LogOut,
   MoonStar,
   Phone,
+  Search,
   Shield,
   ShoppingCart,
   User,
@@ -308,7 +309,7 @@ export default function Navbar() {
 
   return (
     <header className="glass-nav sticky top-0 z-50 w-full">
-      <div className="section-shell flex items-center gap-4 py-3 md:py-4">
+      <div className="section-shell flex items-center gap-3 md:gap-4 py-2.5 md:py-4">
         {/* Brand Logo (Left Side - ml-0 on mobile to prevent cut-off, negative margins only on xl/2xl) */}
         <Link href="/" className="group ml-0 xl:-ml-16 2xl:-ml-28 flex shrink-0 items-center gap-2.5 sm:gap-3">
           <div className="relative">
@@ -432,6 +433,34 @@ export default function Navbar() {
             <span>Chiqish</span>
           </button>
         )}
+      </div>
+
+      {/* Compact Mobile Search Bar (Uzum-style) */}
+      <div className="md:hidden px-3 pb-2.5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const input = e.currentTarget.elements.namedItem('mobileSearch') as HTMLInputElement | null;
+            const query = input?.value?.trim() || '';
+            setIsMenuOpen(false);
+            router.push(query ? `/carpets?search=${encodeURIComponent(query)}` : '/carpets');
+          }}
+          className="relative flex items-center"
+        >
+          <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+          <input
+            type="search"
+            name="mobileSearch"
+            placeholder="Gilam nomi, kodi yoki turini qidiring..."
+            className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-100/80 pl-10 pr-20 text-xs font-medium text-ink placeholder:text-slate-400 focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
+          />
+          <button
+            type="submit"
+            className="absolute right-1.5 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white shadow-sm active:scale-95"
+          >
+            Qidirish
+          </button>
+        </form>
       </div>
 
       {/* Mobile Menu Dropdown Overlay (Direct child of header, perfectly positioned at absolute top-full) */}

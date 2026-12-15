@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import AuthSessionGuard from '@/components/AuthSessionGuard';
 import ClientErrorBoundary from '@/components/ClientErrorBoundary';
 import PageLoader from '@/components/PageLoader';
@@ -41,10 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NotificationProvider>
           <ClientErrorBoundary>
             <Navbar />
-            <main className="min-h-[calc(100vh-180px)] overflow-x-clip">
+            <main className="min-h-[calc(100vh-180px)] overflow-x-clip pb-20 md:pb-0">
               <PageTransitionWrapper>{children}</PageTransitionWrapper>
             </main>
             <Footer />
+            <MobileBottomNav />
           </ClientErrorBoundary>
         </NotificationProvider>
       </body>
