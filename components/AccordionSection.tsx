@@ -41,9 +41,8 @@ export default function AccordionSection({
           <span>{title}</span>
         </span>
         <span
-          className={`text-xs text-ink/40 transition-transform duration-300 ease-out select-none ${
-            isOpen ? 'rotate-180 text-primary' : ''
-          }`}
+          className={`text-xs text-ink/40 transition-transform duration-300 ease-out select-none ${isOpen ? 'rotate-180 text-primary' : ''
+            }`}
         >
           ▼
         </span>
