@@ -28,17 +28,26 @@ const IMAGE_ORIGIN = (
   process.env.NEXT_PUBLIC_IMAGE_ORIGIN || 'https://yec-new-front.saloxiddinsirojov99.workers.dev'
 ).replace(/\/+$/, '');
 
-/** Only same-origin product assets are optimised; external avatars etc. are left alone. */
-const OPTIMIZABLE_PATH = /^\/(images|uploads|hero|collections)\//;
+/** Only product assets are optimised; other third-party images are left alone. */
+const OPTIMIZABLE_RELATIVE = /^\/(images|uploads|hero|collections)\//;
+
+/**
+ * Absolute product-image hosts. In production `getImageUrl()` resolves stored
+ * paths to the Cloudflare R2 public bucket (`pub-*.r2.dev`), which is R2's
+ * rate-limited development endpoint — that is why photos arrived slowly.
+ * Our own Worker origin and the Render backend (`/uploads/...`) are allowed too.
+ */
+const OPTIMIZABLE_ABSOLUTE =
+  /^https?:\/\/(pub-[a-z0-9]+\.r2\.dev|[a-z0-9-]+\.workers\.dev|yec-market-backend\.onrender\.com)\//i;
 
 export const DEFAULT_CARD_WIDTHS = [180, 320, 480, 720] as const;
 export const DEFAULT_RECOMMENDED_WIDTHS = [160, 240, 360] as const;
 
 export function isOptimizableImage(src?: string | null): src is string {
   if (typeof src !== 'string') return false;
-  if (!OPTIMIZABLE_PATH.test(src)) return false;
   // Vector placeholders are already tiny and lose nothing when served as-is.
-  return !/\.svg(\?|$)/i.test(src);
+  if (!src || /\.svg(\?|$)/i.test(src)) return false;
+  return OPTIMIZABLE_RELATIVE.test(src) || OPTIMIZABLE_ABSOLUTE.test(src);
 }
 
 /** Absolute, unoptimised URL of a stored path (used as the srcSet fallback). */
