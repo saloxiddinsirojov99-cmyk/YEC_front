@@ -978,34 +978,34 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="section-shell py-10">
-      <div className="relative overflow-hidden rounded-[2.5rem] border border-sky-200/70 bg-[radial-gradient(circle_at_top,_rgba(125,211,252,0.32),_transparent_60%),linear-gradient(120deg,#0f172a,#0b1e3a)] px-8 py-10 text-white shadow-[0_40px_140px_rgba(15,23,42,0.45)]">
+    <div className="section-shell py-4 md:py-10">
+      <div className="relative overflow-hidden rounded-2xl md:rounded-[2.5rem] border border-sky-200/70 bg-[radial-gradient(circle_at_top,_rgba(125,211,252,0.32),_transparent_60%),linear-gradient(120deg,#0f172a,#0b1e3a)] px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:py-10 text-white shadow-[0_24px_80px_rgba(15,23,42,0.35)] md:shadow-[0_40px_140px_rgba(15,23,42,0.45)]">
         <div className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-cyan-400/25 blur-3xl" />
         <div className="absolute -bottom-28 left-0 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
-        <p className="text-xs font-bold uppercase tracking-[0.4em] text-sky-200">Buyurtma</p>
-        <h1 className="mt-3 font-serif text-4xl md:text-5xl">Buyurtmani rejalashtirish</h1>
-        <p className="mt-4 max-w-2xl text-sm text-sky-100/80">
+        <p className="text-[10px] md:text-xs font-bold uppercase tracking-[0.35em] md:tracking-[0.4em] text-sky-200">Buyurtma</p>
+        <h1 className="mt-1.5 md:mt-3 font-serif text-2xl sm:text-3xl md:text-5xl">Buyurtmani rasmiylashtirish</h1>
+        <p className="mt-2 md:mt-4 max-w-2xl text-xs md:text-sm text-sky-100/80">
           Buyurtma tafsilotlarini kiriting va buyurtmangizni tasdiqlang.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-wider text-sky-100/80">
-          <span className="rounded-full border border-sky-200/40 bg-white/10 px-4 py-1">{itemCount} ta mahsulot</span>
-          <span className="rounded-full border border-sky-200/40 bg-white/10 px-4 py-1">Ishonchli yetkazib berish</span>
+        <div className="mt-3 md:mt-6 flex flex-wrap gap-2 md:gap-3 text-[10px] md:text-xs font-semibold uppercase tracking-wider text-sky-100/80">
+          <span className="rounded-full border border-sky-200/40 bg-white/10 px-3 py-1 md:px-4">{itemCount} ta mahsulot</span>
+          <span className="rounded-full border border-sky-200/40 bg-white/10 px-3 py-1 md:px-4">Ishonchli yetkazib berish</span>
         </div>
       </div>
 
-      <form noValidate onSubmit={(e) => submit(e)} className="mt-8 grid gap-6 lg:grid-cols-[1.1fr,0.9fr]">
-        <section className="relative overflow-hidden rounded-[2rem] border border-sky-200/80 bg-[radial-gradient(circle_at_top,_rgba(186,230,253,0.45),_transparent_55%),linear-gradient(135deg,#f8fbff,#e0f2fe,#eff6ff)] p-6 shadow-[0_35px_90px_rgba(14,116,144,0.22)]">
+      <form noValidate onSubmit={(e) => submit(e)} className="mt-4 md:mt-8 grid gap-4 md:gap-6 lg:grid-cols-[1.1fr,0.9fr]">
+        <section className="relative overflow-hidden rounded-2xl md:rounded-[2rem] border border-sky-200/80 bg-[radial-gradient(circle_at_top,_rgba(186,230,253,0.45),_transparent_55%),linear-gradient(135deg,#f8fbff,#e0f2fe,#eff6ff)] p-3.5 sm:p-5 md:p-6 shadow-[0_24px_60px_rgba(14,116,144,0.16)] md:shadow-[0_35px_90px_rgba(14,116,144,0.22)]">
           <div className="absolute -top-16 -right-10 h-40 w-40 rounded-full bg-sky-300/40 blur-3xl" />
           <div className="absolute -bottom-20 left-0 h-48 w-48 rounded-full bg-blue-500/25 blur-3xl" />
-          <div className="relative z-10 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="relative z-10 space-y-3.5 md:space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-sky-600">Buyurtma</p>
-                <h2 className="mt-2 font-serif text-2xl text-ink">Buyurtma ma'lumotlari</h2>
+                <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.3em] md:tracking-[0.35em] text-sky-600">Buyurtma</p>
+                <h2 className="mt-1 md:mt-2 font-serif text-lg sm:text-xl md:text-2xl text-ink">Buyurtma ma&apos;lumotlari</h2>
               </div>
               <Link
                 href="/cart"
-                className="group inline-flex items-center gap-2 rounded-xl bg-sky-100/80 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sky-700 shadow-sm transition-all hover:bg-sky-200 hover:text-sky-900 active:scale-95"
+                className="group inline-flex shrink-0 items-center gap-1.5 md:gap-2 rounded-xl bg-sky-100/80 px-3 py-2 md:px-4 md:py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] md:tracking-[0.15em] text-sky-700 shadow-sm transition-all hover:bg-sky-200 hover:text-sky-900 active:scale-95"
               >
                 <motion.span
                   animate={{ x: [0, -4, 0] }}
@@ -1055,9 +1055,9 @@ export default function CheckoutPage() {
             </div>
 
             {/* Address section */}
-            <div className="rounded-2xl border border-sky-100/80 bg-white/80 p-5 shadow-[0_18px_45px_rgba(14,116,144,0.15)] space-y-4">
+            <div className="rounded-2xl border border-sky-100/80 bg-white/85 p-3.5 sm:p-5 shadow-[0_14px_35px_rgba(14,116,144,0.12)] space-y-3 md:space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-serif text-xl text-ink">Yetkazib berish manzili</h3>
+                <h3 className="font-serif text-lg md:text-xl text-ink">Yetkazib berish manzili</h3>
                 {hasProfileAddress && (
                   <button
                     type="button"
@@ -1282,8 +1282,8 @@ export default function CheckoutPage() {
           </div>
         </section>
 
-        <aside className="space-y-4">
-          <div className="relative overflow-hidden rounded-[2rem] border border-sky-200/80 bg-[radial-gradient(circle_at_top,_rgba(147,197,253,0.35),_transparent_60%),linear-gradient(140deg,#f8fafc,#e0f2fe)] p-5 shadow-[0_35px_90px_rgba(14,116,144,0.2)]">
+        <aside className="space-y-3.5 md:space-y-4">
+          <div className="relative overflow-hidden rounded-2xl md:rounded-[2rem] border border-sky-200/80 bg-[radial-gradient(circle_at_top,_rgba(147,197,253,0.35),_transparent_60%),linear-gradient(140deg,#f8fafc,#e0f2fe)] p-3.5 sm:p-5 shadow-[0_24px_60px_rgba(14,116,144,0.15)] md:shadow-[0_35px_90px_rgba(14,116,144,0.2)]">
             <div className="absolute -top-14 -left-8 h-36 w-36 rounded-full bg-sky-200/50 blur-3xl" />
             <div className="absolute -bottom-20 right-0 h-44 w-44 rounded-full bg-blue-400/25 blur-3xl" />
             <div className="relative z-10">
@@ -1372,7 +1372,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-sky-200/80 bg-white/90 p-5 shadow-[0_30px_80px_rgba(14,116,144,0.2)]">
+          <div className="rounded-2xl md:rounded-[2rem] border border-sky-200/80 bg-white/90 p-3.5 sm:p-5 shadow-[0_20px_50px_rgba(14,116,144,0.15)] md:shadow-[0_30px_80px_rgba(14,116,144,0.2)]">
             <div className="flex items-center justify-between text-sm text-ink/70">
               <span>Mahsulotlar:</span>
               <span>{itemCount} ta</span>
@@ -1412,7 +1412,7 @@ export default function CheckoutPage() {
 
             <div className="mt-3 flex items-end justify-between border-t border-black/5 pt-3">
               <span className="text-sm font-medium">Jami:</span>
-              <span className={`text-3xl font-bold ${pricing.totalDiscountAmount > 0 ? 'text-amber-500' : 'text-terracotta'}`}>
+              <span className={`text-2xl md:text-3xl font-bold ${pricing.totalDiscountAmount > 0 ? 'text-amber-500' : 'text-terracotta'}`}>
                 {formatPrice(total)}
               </span>
             </div>
@@ -1439,7 +1439,7 @@ export default function CheckoutPage() {
           ) : null}
 
           <div
-            className={`rounded-[2rem] border p-5 shadow-[0_20px_55px_rgba(14,116,144,0.15)] ${
+            className={`rounded-2xl md:rounded-[2rem] border p-3.5 sm:p-5 shadow-[0_16px_40px_rgba(14,116,144,0.12)] ${
               isTelegramLinked
                 ? 'border-emerald-200 bg-emerald-50/80'
                 : 'border-red-200 bg-red-50/85'
@@ -1494,7 +1494,7 @@ export default function CheckoutPage() {
 
           <button
             type="submit"
-            className="btn-primary w-full py-5 text-lg shadow-[0_20px_50px_rgba(56,189,248,0.35)] hover:shadow-[0_25px_60px_rgba(56,189,248,0.45)] transition-all hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+            className="btn-primary w-full py-3.5 md:py-5 text-base md:text-lg shadow-[0_20px_50px_rgba(56,189,248,0.35)] hover:shadow-[0_25px_60px_rgba(56,189,248,0.45)] transition-all hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
             disabled={!canSubmitOrder || !isInUzbekistan}
           >
             {!isInUzbekistan
