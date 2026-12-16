@@ -15,6 +15,11 @@ import useScrollLock from '@/hooks/useScrollLock';
 import type { CartItem } from '@/types/cart';
 import Portal from '@/components/Portal';
 import PaymentModal from '@/components/PaymentModal';
+import CheckoutTermsModal from '@/components/CheckoutTermsModal';
+import {
+  evaluatePaymentScenario,
+  saveCheckoutPaymentDraft,
+} from '@/utils/checkout-payment';
 
 
 const placeholder = 'https://via.placeholder.com/120x90?text=Carpet';
@@ -195,6 +200,7 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState<'' | 'CASH' | 'CARD'>('CASH');
   const [location, setLocation] = useState<LocationValue | null>(null);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
   const [deliveryDateStr, setDeliveryDateStr] = useState('');
   const [deliveryLabel, setDeliveryLabel] = useState('');
   const [showSlotFullModal, setShowSlotFullModal] = useState(false);
@@ -763,8 +769,8 @@ export default function CheckoutPage() {
       return;
     }
 
-    // 2. Non-Tashkent or < 5M — show confirmation modal
-    if (!showConfirmModal && (!isTashkent || !isFreeDelivery)) {
+    // Non-Tashkent warning modal (only if outside Tashkent and not yet confirmed)
+    if (!showConfirmModal && !isTashkent) {
       setShowConfirmModal(true);
       return;
     }
@@ -797,7 +803,7 @@ export default function CheckoutPage() {
       }
 
       setShowConfirmModal(false);
-      setIsPaymentOpen(true);
+      setShowTermsModal(true);
     } catch (err: any) {
       setPromoWarning('');
       if (err.message === 'SLOT_FULL') {
@@ -1401,12 +1407,16 @@ export default function CheckoutPage() {
             ) : null}
             <div className="mt-3 space-y-2 border-t border-black/5 pt-3 text-xs">
               <div className="flex items-center justify-between text-ink/75">
-                <span>15% Oldindan to'lov (Click / Payme):</span>
-                <span className="font-bold text-amber-600">{formatPrice(Math.round(total * 0.15))}</span>
+                <span>Yetkazib berish:</span>
+                <span className={`font-bold ${evaluatePaymentScenario(total).isFreeDelivery ? 'text-emerald-700' : 'text-amber-700'}`}>
+                  {evaluatePaymentScenario(total).deliveryLabel}
+                </span>
               </div>
               <div className="flex items-center justify-between text-ink/75">
-                <span>85% Qolgan summa (Yetkazilganda naqd):</span>
-                <span className="font-bold text-slate-700">{formatPrice(total - Math.round(total * 0.15))}</span>
+                <span>To&apos;lov tartibi:</span>
+                <span className="font-semibold text-slate-700">
+                  {evaluatePaymentScenario(total).paymentRequirementLabel}
+                </span>
               </div>
             </div>
 
@@ -1574,13 +1584,65 @@ export default function CheckoutPage() {
         </Portal>
       )}
 
-      {/* Deposit Payment Modal */}
-      <PaymentModal
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
+      {/* Order Terms & Payment Scenario Modal */}
+      <CheckoutTermsModal
+        isOpen={showTermsModal}
+        onClose={() => setShowTermsModal(false)}
         totalAmount={total}
-        isFreeDelivery={isFreeDelivery}
-        onSuccess={handleOrderSubmission}
+        isTashkent={isTashkent}
+        loading={loading}
+        onProceedOnline={() => {
+          const normalizedPromo = promoCode.trim().toUpperCase();
+          saveCheckoutPaymentDraft({
+            draftOrderNumber: `YEC-${Date.now().toString().slice(-6)}`,
+            createdAt: new Date().toISOString(),
+            customerName: customerName.trim(),
+            phone: normalizePhoneNumber(phone),
+            phone2: normalizePhoneNumber(phone2),
+            address: (location?.address || address).trim(),
+            locationLat: location?.lat ?? 0,
+            locationLng: location?.lng ?? 0,
+            isInTashkent: isTashkent,
+            comment: comment.trim(),
+            promoCode: normalizedPromo || undefined,
+            deliveryDateString: isTashkent ? (deliveryDateStr || undefined) : undefined,
+            deliveryLabel: deliveryLabel || undefined,
+            items: items.map((item) => {
+              const pItem = pricingItemMap.get(item.carpetId);
+              return {
+                carpetId: item.carpetId,
+                name: item.name,
+                image: item.image,
+                material: item.material,
+                size: item.size,
+                quantity: item.quantity,
+                unitPrice: item.price,
+                originalLineTotal: pItem?.lineOriginalTotal ?? item.price * item.quantity,
+                finalLineTotal: pItem?.lineTotal ?? item.price * item.quantity,
+              };
+            }),
+            originalTotal: pricing.totalOriginalAmount,
+            discountTotal: pricing.totalDiscountAmount,
+            finalTotal: total,
+            termsAccepted: true,
+          });
+          setShowTermsModal(false);
+          router.push('/checkout/payment');
+        }}
+        onProceedCash={async () => {
+          try {
+            setLoading(true);
+            const res = await handleOrderSubmission('CASH');
+            setShowTermsModal(false);
+            router.push(res?.id ? `/orders/${res.id}` : '/orders');
+          } catch (err: any) {
+            if (err?.message !== 'SLOT_FULL') {
+              setError(getErrorMessage(err));
+            }
+          } finally {
+            setLoading(false);
+          }
+        }}
       />
 
       {/* 🎰 Slot Full warning modal */}
@@ -1664,16 +1726,6 @@ export default function CheckoutPage() {
           </div>
         </div>
       ) : null}
-
-      <PaymentModal
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
-        totalAmount={total}
-        isFreeDelivery={isFreeDelivery}
-        onSuccess={async (method) => {
-          return await handleOrderSubmission(method);
-        }}
-      />
     </div>
   );
 }
