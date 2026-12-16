@@ -9,6 +9,7 @@ import PageLoader from '@/components/PageLoader';
 import PageTransitionWrapper from '@/components/PageTransitionWrapper';
 import { NotificationProvider } from '@/components/NotificationProvider';
 import '@/styles/globals.css';
+import '@/styles/navbar-mobile-search.css';
 
 export const viewport: Viewport = {
   width: 'device-width',

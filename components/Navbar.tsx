@@ -445,7 +445,7 @@ export default function Navbar() {
             setIsMenuOpen(false);
             router.push(query ? `/carpets?search=${encodeURIComponent(query)}` : '/carpets');
           }}
-          className="flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-100/80 px-3 transition-colors focus-within:border-primary/40 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15"
+          className="navbar-mobile-search flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-100/80 px-3 transition-colors focus-within:border-primary/40 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15"
         >
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           <input
