@@ -3,6 +3,57 @@ export type Category = {
   name: string;
 };
 
+export type SearchGroupKey = 'READY_EXACT' | 'ROLL_WIDTH_W' | 'ROLL_WIDTH_L';
+
+export type SearchGroupMeta = {
+  key: SearchGroupKey;
+  label: string;
+  hint: string;
+  priority: number;
+  total: number;
+  startIndex: number;
+};
+
+export type CarpetSearchGroup = {
+  key: SearchGroupKey;
+  label: string;
+  hint: string;
+  priority: number;
+};
+
+export type SizeSuggestionOption = {
+  kind: 'ROLL_CUT' | 'READY_ALTERNATIVE';
+  label: string;
+  message: string;
+  widthMeters?: number;
+  href?: string;
+};
+
+export type SizeSuggestion = {
+  title: string;
+  message: string;
+  displayMeters: string;
+  options: SizeSuggestionOption[];
+};
+
+export type UniversalSearchMeta = {
+  mode: 'TEXT' | 'DIMENSION';
+  query: string;
+  normalizedQuery: string;
+  correctedQuery: string | null;
+  corrections: { from: string; to: string }[];
+  dimension: {
+    widthCm: number;
+    lengthCm: number;
+    widthMeters: number;
+    lengthMeters: number;
+    displayMeters: string;
+    displayCm: string;
+  } | null;
+  groups: SearchGroupMeta[];
+  suggestion: SizeSuggestion | null;
+};
+
 export type Carpet = {
   id: string;
   slug?: string;
@@ -35,6 +86,7 @@ export type Carpet = {
   weightKg?: number | string | null;
   pileHeight?: number | null;
   createdAt: string;
+  searchGroup?: CarpetSearchGroup;
 };
 
 export type RollInventory = {
@@ -58,6 +110,7 @@ export type CarpetListResponse = {
     total: number;
     totalPages: number;
   };
+  search?: UniversalSearchMeta;
 };
 
 export type CarpetQuery = {
