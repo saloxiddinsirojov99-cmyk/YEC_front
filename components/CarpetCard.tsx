@@ -46,9 +46,14 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const discountPercent = clampDiscountPercent(carpet.discountPercent);
   const discountedPrice = getDiscountedPrice(carpet.price, discountPercent);
-  const isRoll = carpet.type === 'ROLL' || (carpet as any).productType === 'METRAJ';
+  const isRoll =
+    carpet.type === 'ROLL' ||
+    carpet.type === 'RETURN_ROLL' ||
+    (carpet as any).productType === 'METRAJ';
   const isPrayer = (carpet.category?.name ?? '').toLowerCase().includes('joynamoz');
-  const resolvedSize = carpet.size || (carpet as any).inventoryItems?.[0]?.size;
+  const rawSize = carpet.size || (carpet as any).inventoryItems?.[0]?.size;
+  // Rolls store "ROLL" in `size`; never show that as a dimension badge.
+  const resolvedSize = rawSize && /\d/.test(rawSize) ? rawSize : undefined;
   const pricePerM2 = !isRoll && !isPrayer && resolvedSize ? getPricePerM2(discountedPrice, resolvedSize) : null;
   const resolvedStock = carpet.stock !== undefined ? carpet.stock : ((carpet as any).inventoryItems?.length ?? 0);
   const imageCandidate = useMemo(

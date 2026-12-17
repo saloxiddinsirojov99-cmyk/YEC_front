@@ -721,7 +721,10 @@ export default function CarpetDetailPage() {
   const pricePerM2 = resolvedSize ? getPricePerM2(discountedPrice, resolvedSize) : null;
   const resolvedStock = carpet.stock !== undefined ? carpet.stock : ((carpet as any).inventoryItems?.length ?? 0);
 
-  const isRoll = carpet.type === 'ROLL';
+  const isRoll =
+    carpet.type === 'ROLL' ||
+    carpet.type === 'RETURN_ROLL' ||
+    (carpet as any).productType === 'METRAJ';
 
   // Find the selected roll inventory variant matching the selected width
   const selectedVariant = isRoll
@@ -814,7 +817,7 @@ export default function CarpetDetailPage() {
         {/* Left Side: Images & Gallery Thumbnail */}
         <div className="space-y-4">
           <div
-            className="group relative w-full overflow-hidden rounded-3xl border border-sand bg-white shadow-soft cursor-zoom-in aspect-square flex items-center justify-center"
+            className="group relative flex aspect-square max-h-[65vh] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white shadow-soft"
             onClick={openZoom}
             onMouseEnter={() => !isTouch && setIsHovering(true)}
             onMouseLeave={() => !isTouch && setIsHovering(false)}
