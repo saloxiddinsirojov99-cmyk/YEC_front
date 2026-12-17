@@ -349,7 +349,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
         </button>
         
         {/* Stock Badge */}
-        {carpet.stock <= 0 ? (
+        {resolvedStock <= 0 ? (
           <div
             className={`absolute right-2 z-10 rounded-full bg-slate-900/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md backdrop-blur-md sm:right-3 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-widest ${
               discountPercent > 0 ? 'top-9 sm:top-16' : 'top-2 sm:top-4'
