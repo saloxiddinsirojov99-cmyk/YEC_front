@@ -55,7 +55,34 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   // Rolls store "ROLL" in `size`; never show that as a dimension badge.
   const resolvedSize = rawSize && /\d/.test(rawSize) ? rawSize : undefined;
   const pricePerM2 = !isRoll && !isPrayer && resolvedSize ? getPricePerM2(discountedPrice, resolvedSize) : null;
-  const resolvedStock = carpet.stock !== undefined ? carpet.stock : ((carpet as any).inventoryItems?.length ?? 0);
+  // Rolls carry their remaining stock in `rollInventories`, ready carpets in
+  // `inventoryItems`. Unknown stock is treated as available so a product is
+  // never hidden wrongly.
+  const inventoryItems = (carpet as any).inventoryItems as any[] | undefined;
+  const rollInventories = (carpet as any).rollInventories as any[] | undefined;
+  const rollRemainingCm = rollInventories?.reduce(
+    (sum, roll) =>
+      sum +
+      Math.max(
+        0,
+        Number(roll.currentLengthCm ?? 0) - Number(roll.reservedLengthCm ?? 0),
+      ),
+    0,
+  );
+  const knownStock = isRoll
+    ? rollRemainingCm !== undefined
+      ? rollRemainingCm > 0
+        ? 1
+        : 0
+      : typeof carpet.stock === 'number'
+        ? carpet.stock
+        : undefined
+    : typeof carpet.stock === 'number'
+      ? carpet.stock
+      : inventoryItems
+        ? inventoryItems.length
+        : undefined;
+  const resolvedStock = knownStock ?? 1;
   const imageCandidate = useMemo(
     () => getPrimaryCarpetImage(carpet),
     [carpet],

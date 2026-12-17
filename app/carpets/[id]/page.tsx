@@ -817,7 +817,7 @@ export default function CarpetDetailPage() {
         {/* Left Side: Images & Gallery Thumbnail */}
         <div className="space-y-4">
           <div
-            className="group relative flex aspect-square max-h-[65vh] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white shadow-soft"
+            className="group relative flex aspect-square max-h-[65vh] min-h-0 min-w-0 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white shadow-soft"
             onClick={openZoom}
             onMouseEnter={() => !isTouch && setIsHovering(true)}
             onMouseLeave={() => !isTouch && setIsHovering(false)}
@@ -825,7 +825,7 @@ export default function CarpetDetailPage() {
             <img
               src={zoomImage}
               alt={carpet.name}
-              className="w-full h-full object-contain p-4 bg-white transition-opacity duration-300"
+              className="absolute inset-0 h-full w-full max-h-full max-w-full bg-white object-contain p-4 transition-opacity duration-300"
               {...({ fetchPriority: 'high' } as any)}
             />
             {discountPercent > 0 && (
