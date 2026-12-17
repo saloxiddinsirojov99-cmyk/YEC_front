@@ -818,7 +818,7 @@ export default function CarpetDetailPage() {
         {/* Left Side: Images & Gallery Thumbnail */}
         <div className="space-y-4">
           <div
-            className="group relative flex w-full min-w-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white p-3 shadow-soft sm:p-6"
+            className="group relative mx-auto flex w-fit max-w-full min-w-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white p-3 shadow-soft sm:p-6"
             onClick={openZoom}
             onMouseEnter={() => !isTouch && setIsHovering(true)}
             onMouseLeave={() => !isTouch && setIsHovering(false)}
