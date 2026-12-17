@@ -357,7 +357,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
           >
             Sotilgan
           </div>
-        ) : !isPrayer && resolvedStock === 1 ? (
+        ) : !isRoll && !isPrayer && resolvedStock === 1 ? (
           <div
             className={`absolute right-2 z-10 flex animate-pulse items-center gap-1 rounded-full bg-orange-500 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md sm:right-3 sm:px-2.5 sm:py-1.5 sm:text-[10px] sm:tracking-widest ${
               discountPercent > 0 ? 'top-9 sm:top-16' : 'top-2 sm:top-4'
@@ -437,7 +437,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
                 event.stopPropagation();
                 openDetail();
               }}
-              className="btn-premium hidden min-w-0 flex-1 !px-1.5 !py-2 text-[10px] font-black uppercase tracking-wider sm:inline-flex sm:min-w-[100px] sm:!px-2 sm:!py-2.5 sm:text-[10px]"
+              className={`btn-premium ${isRoll ? 'inline-flex' : 'hidden'} min-w-0 flex-1 !px-1.5 !py-2 text-[10px] font-black uppercase tracking-wider sm:inline-flex sm:min-w-[100px] sm:!px-2 sm:!py-2.5 sm:text-[10px]`}
             >
               Batafsil
             </button>
@@ -445,7 +445,7 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
               type="button"
               onClick={handleAddToCart}
               disabled={resolvedStock <= 0 || isAdded}
-              className={`flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-bold transition-all sm:h-auto sm:min-w-[100px] sm:gap-0 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-[10px] sm:font-black sm:uppercase sm:tracking-wider ${
+              className={`${isRoll ? 'hidden sm:flex' : 'flex'} h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-bold transition-all sm:h-auto sm:min-w-[100px] sm:gap-0 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-[10px] sm:font-black sm:uppercase sm:tracking-wider ${
                 resolvedStock <= 0
                   ? 'cursor-not-allowed bg-slate-100 text-ink/30'
                   : isAdded
