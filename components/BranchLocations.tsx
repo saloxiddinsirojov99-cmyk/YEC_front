@@ -14,16 +14,16 @@ const BRANCHES = [
     name: 'Olim Polvon filiali',
     lat: 41.2294433,
     lng: 69.1730268,
-    photo: '/images/branches/branch-1.png',
-    photoAlt: '/images/branches/branch-2.png',
+    photo: '/images/branches/branch-1.jpg',
+    photoAlt: '/images/branches/branch-2.jpg',
   },
   {
     id: 'algoritim',
     name: 'Algoritim filiali',
     lat: 41.2621776,
     lng: 69.147668,
-    photo: '/images/branches/branch-2.png',
-    photoAlt: '/images/branches/branch-1.png',
+    photo: '/images/branches/branch-2.jpg',
+    photoAlt: '/images/branches/branch-1.jpg',
   },
 ];
 
