@@ -46,10 +46,16 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const discountPercent = clampDiscountPercent(carpet.discountPercent);
   const discountedPrice = getDiscountedPrice(carpet.price, discountPercent);
+  // The list API does not always return `type` / `productType`, so the
+  // presence of roll inventories is the third (and most reliable) signal that
+  // a carpet is a metraj roll.
+  const inventoryItems = (carpet as any).inventoryItems as any[] | undefined;
+  const rollInventories = (carpet as any).rollInventories as any[] | undefined;
   const isRoll =
     carpet.type === 'ROLL' ||
     carpet.type === 'RETURN_ROLL' ||
-    (carpet as any).productType === 'METRAJ';
+    (carpet as any).productType === 'METRAJ' ||
+    (rollInventories?.length ?? 0) > 0;
   const isPrayer = (carpet.category?.name ?? '').toLowerCase().includes('joynamoz');
   const rawSize = carpet.size || (carpet as any).inventoryItems?.[0]?.size;
   // Rolls store "ROLL" in `size`; never show that as a dimension badge.
@@ -58,8 +64,6 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   // Rolls carry their remaining stock in `rollInventories`, ready carpets in
   // `inventoryItems`. Unknown stock is treated as available so a product is
   // never hidden wrongly.
-  const inventoryItems = (carpet as any).inventoryItems as any[] | undefined;
-  const rollInventories = (carpet as any).rollInventories as any[] | undefined;
   const rollRemainingCm = rollInventories?.reduce(
     (sum, roll) =>
       sum +

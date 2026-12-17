@@ -724,7 +724,8 @@ export default function CarpetDetailPage() {
   const isRoll =
     carpet.type === 'ROLL' ||
     carpet.type === 'RETURN_ROLL' ||
-    (carpet as any).productType === 'METRAJ';
+    (carpet as any).productType === 'METRAJ' ||
+    (carpet.rollInventories?.length ?? 0) > 0;
 
   // Find the selected roll inventory variant matching the selected width
   const selectedVariant = isRoll
