@@ -536,3 +536,35 @@
     font-size: 16px !important;
   }
 }
+
+/* Branch location cards: slow crossfade between the two showroom photos */
+@keyframes branch-photo-fade {
+  0%, 42% { opacity: 1; transform: scale(1); }
+  50%, 92% { opacity: 0; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.branch-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  animation: branch-photo-fade 16s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.branch-photo--alt {
+  animation-delay: -8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch-photo {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .branch-photo--alt {
+    display: none;
+  }
+}

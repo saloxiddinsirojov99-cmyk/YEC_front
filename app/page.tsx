@@ -6,6 +6,7 @@ import CarpetList from '@/components/CarpetList';
 import CarpetCarousel from '@/components/CarpetCarousel';
 import NikeStyleSlider from '@/components/NikeStyleSlider';
 import MobileHomeView from '@/components/MobileHomeView';
+import BranchLocations from '@/components/BranchLocations';
 import { getCarpets, getCategories } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
@@ -600,6 +601,10 @@ export default function HomePage() {
             </article>
           </div>
         </div>
+      </SectionReveal>
+
+      <SectionReveal animation="rise" duration={0.8} className="section-shell pb-10">
+        <BranchLocations variant="desktop" />
       </SectionReveal>
 
       <Link

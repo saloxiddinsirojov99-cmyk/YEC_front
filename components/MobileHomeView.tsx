@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import BranchLocations from '@/components/BranchLocations';
 import CarpetList from '@/components/CarpetList';
 import type { Carpet, Category } from '@/types/carpet';
 import { getImageUrl } from '@/services/api';
@@ -39,23 +40,6 @@ function SectionHeader({ title, href }: { title: string; href: string }) {
     </div>
   );
 }
-
-// Real showroom data, taken from the existing ContactMap / LocationPicker
-// sources. Coordinates are never guessed.
-const BRANCHES = [
-  {
-    id: 'olim-polvon',
-    name: 'Olim Polvon filiali',
-    lat: 41.2294433,
-    lng: 69.1730268,
-  },
-  {
-    id: 'algoritim',
-    name: 'Algoritim filiali',
-    lat: 41.2621776,
-    lng: 69.147668,
-  },
-];
 
 const quickShortcuts = [
   { href: '/carpets', label: 'Barchasi', badge: 'Katalog' },
@@ -306,36 +290,7 @@ export default function MobileHomeView({
             </Link>
           </div>
 
-          <div className="rounded-2xl bg-[#0f172a] p-4 text-white shadow-sm">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
-              <MapPin size={12} /> Filiallarimiz
-            </p>
-            <h3 className="mt-1 font-serif text-lg font-bold text-white">
-              FILIALLARIMIZ
-            </h3>
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {BRANCHES.map((branch) => (
-                <a
-                  key={branch.id}
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${branch.lat},${branch.lng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${branch.name} - xaritada ko'rish`}
-                  className="group flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/[0.07] p-3 transition-all duration-300 hover:border-amber-300/50 hover:bg-white/[0.12] active:scale-[0.97]"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 transition-colors duration-300 group-hover:bg-amber-400 group-hover:text-slate-950">
-                    <MapPin size={15} />
-                  </span>
-                  <span className="mt-2 break-words text-[12px] font-bold leading-tight text-white">
-                    {branch.name}
-                  </span>
-                  <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-amber-300/90">
-                    Xaritada ko&apos;rish &rarr;
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
+          <BranchLocations variant="mobile" />
         </div>
       </section>
     </div>
