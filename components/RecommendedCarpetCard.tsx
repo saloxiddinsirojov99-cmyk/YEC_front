@@ -123,7 +123,7 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
               setImageSrc(FALLBACK_CARPET_IMAGE);
             }
           }}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="h-full w-full bg-[#f7f6f3] object-contain transition-transform duration-700 group-hover:scale-105"
         />
         {/* Shadow Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none" />
