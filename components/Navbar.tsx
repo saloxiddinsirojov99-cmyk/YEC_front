@@ -435,7 +435,7 @@ export default function Navbar() {
         )}
       </div>
 
-      {/* Compact Mobile Search Bar (Uzum-style) — flex layout so icon / input / button never overlap */}
+      {/* Compact Mobile Search Bar (Flexbox — no overlapping icon/text) */}
       <div className="md:hidden px-3 pb-2.5">
         <form
           onSubmit={(e) => {
@@ -445,19 +445,18 @@ export default function Navbar() {
             setIsMenuOpen(false);
             router.push(query ? `/carpets?search=${encodeURIComponent(query)}` : '/carpets');
           }}
-          className="navbar-mobile-search flex h-11 w-full items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-100/80 px-3 transition-colors focus-within:border-primary/40 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15"
+          className="flex h-11 items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-100/90 pl-3 pr-1.5 focus-within:border-primary/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15"
         >
           <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
           <input
             type="search"
             name="mobileSearch"
-            autoComplete="off"
             placeholder="Gilam nomi, kodi yoki turini qidiring…"
-            className="min-w-0 flex-1 appearance-none bg-transparent text-xs font-medium text-ink outline-none placeholder:text-slate-400"
+            className="min-w-0 flex-1 !border-0 !bg-transparent !p-0 !shadow-none !rounded-none !font-medium text-ink placeholder:text-slate-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-white shadow-sm active:scale-95"
+            className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm transition active:scale-95"
           >
             Qidirish
           </button>

@@ -9,7 +9,6 @@ import { getToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
 import { FALLBACK_CARPET_IMAGE, getPrimaryCarpetImage } from '@/utils/carpet-image';
-import { DEFAULT_RECOMMENDED_WIDTHS, buildImageSrcSet } from '@/utils/image-url';
 
 type Props = {
   carpet: Carpet & { likes?: number };
@@ -25,17 +24,9 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
   const discountedPrice = getDiscountedPrice(carpet.price, discountPercent);
   const imageCandidate = useMemo(() => getPrimaryCarpetImage(carpet), [carpet]);
   const [imageSrc, setImageSrc] = useState(imageCandidate.primary);
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [useOriginalImage, setUseOriginalImage] = useState(false);
-  const imageSrcSet = useMemo(
-    () => (useOriginalImage ? undefined : buildImageSrcSet(imageSrc, DEFAULT_RECOMMENDED_WIDTHS)),
-    [imageSrc, useOriginalImage],
-  );
 
   useEffect(() => {
     setImageSrc(imageCandidate.primary);
-    setIsImageLoaded(false);
-    setUseOriginalImage(false);
   }, [imageCandidate.primary]);
 
   const openDetail = () => {
@@ -119,32 +110,20 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
     >
       {/* Image container: Height 360px, object-fit cover */}
       <div className="relative w-full rounded-2xl overflow-hidden mb-5" style={{ height: '360px' }}>
-        {!isImageLoaded ? <div className="img-skeleton" aria-hidden="true" /> : null}
         <img
           src={imageSrc}
-          srcSet={imageSrcSet}
-          sizes="(max-width: 640px) 46vw, 220px"
           alt={carpet.name}
-          loading="lazy"
-          decoding="async"
           draggable={false}
-          onLoad={() => setIsImageLoaded(true)}
           onError={() => {
-            if (!useOriginalImage && imageSrcSet) {
-              setUseOriginalImage(true);
-              return;
-            }
             if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
               setImageSrc(imageCandidate.fallback);
-              setUseOriginalImage(false);
               return;
             }
             if (imageSrc !== FALLBACK_CARPET_IMAGE) {
               setImageSrc(FALLBACK_CARPET_IMAGE);
-              setUseOriginalImage(false);
             }
           }}
-          className={`img-fade-in ${isImageLoaded ? 'img-loaded' : ''} w-full h-full object-cover transition-transform duration-700 group-hover:scale-105`}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
         {/* Shadow Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none" />

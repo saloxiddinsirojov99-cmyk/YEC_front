@@ -54,7 +54,7 @@ export default function Footer() {
   return (
     <footer
       ref={footerRef}
-      className={`relative overflow-hidden border-t border-white/10 bg-[#050b1a] text-white pb-20 md:pb-0 ${
+      className={`relative overflow-hidden border-t border-white/10 bg-[#050b1a] text-white ${
         isHome ? 'md:sticky md:bottom-0 md:-z-50 w-full' : ''
       }`}
       style={{

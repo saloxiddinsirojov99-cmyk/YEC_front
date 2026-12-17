@@ -5,11 +5,11 @@ import { useEffect, useMemo, useState } from 'react';
 import CarpetList from '@/components/CarpetList';
 import CarpetCarousel from '@/components/CarpetCarousel';
 import NikeStyleSlider from '@/components/NikeStyleSlider';
+import MobileHomeView from '@/components/MobileHomeView';
 import { getCarpets, getCategories } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
 import { getPrimaryCarpetImage } from '@/utils/carpet-image';
-import { buildImageSrcSet } from '@/utils/image-url';
 import { getCartItems } from '@/services/cart.service';
 import { toast } from '@/components/ui/Toast';
 import {
@@ -79,32 +79,44 @@ export default function HomePage() {
 
   useEffect(() => {
     setMounted(true);
+    let cancelled = false;
+
+    const pickPreview = (list: Carpet[]) =>
+      list.find((item) => item.images && item.images.length > 0 && item.images[0]) ?? list[0];
+
+    const buildCategoryPreviewMap = (cats: Category[], pool: Carpet[]) => {
+      const grouped = pool.reduce((acc, carpet) => {
+        const key = carpet.categoryId;
+        if (!acc[key]) acc[key] = [];
+        acc[key].push(carpet);
+        return acc;
+      }, {} as Record<string, Carpet[]>);
+
+      const previewMap: Record<string, Carpet> = {};
+      cats.slice(0, 12).forEach((category) => {
+        const list = grouped[category.id] ?? [];
+        const preview = list.length ? pickPreview(list) : undefined;
+        if (preview) previewMap[category.id] = preview;
+      });
+      return previewMap;
+    };
+
     const load = async () => {
       try {
         setLoading(true);
 
-        const [latestRes, popularRes, prayerRes, ovalRes, categoriesRes, heroVarietyRes, mostSearchedRes, rollRes, heroRes] =
-          await Promise.allSettled([
-            getCarpets({ page: 1, limit: 8, kind: 'carpet' }),
-            getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
-            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
-            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
-            getCategories(),
-            getCarpets({ page: 1, limit: 1000, showAll: true }), // Fetch more for hero variety
-            getCarpets({ page: 1, limit: 8, sortBy: 'oldest', kind: 'carpet' }),
-            getCarpets({ page: 1, limit: 8, kind: 'roll' }),
-            getCarpets({ page: 1, limit: 50, search: '[HERO]', showAll: true }), // Explicit admin-selected hero carpets
-          ]);
+        // Phase 1 (Priority 1 & 2): Critical Hero + Above-the-fold first 8 carpets + Categories
+        const [latestRes, heroRes, categoriesRes] = await Promise.allSettled([
+          getCarpets({ page: 1, limit: 8, kind: 'carpet' }),
+          getCarpets({ page: 1, limit: 12, search: '[HERO]', showAll: true }),
+          getCategories(),
+        ]);
+
+        if (cancelled) return;
 
         const latest = latestRes.status === 'fulfilled' ? (latestRes.value.items ?? []) : [];
-        const poolForHero = heroVarietyRes.status === 'fulfilled' ? (heroVarietyRes.value.items ?? []) : latest;
-        const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
-        const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
-        const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
-        const rawCategories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
-        const mostSearched = mostSearchedRes.status === 'fulfilled' ? (mostSearchedRes.value.items ?? []) : [];
-        const roll = rollRes.status === 'fulfilled' ? (rollRes.value.items ?? []) : [];
         const heroItems = heroRes.status === 'fulfilled' ? (heroRes.value.items ?? []) : [];
+        const rawCategories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
 
         const filteredCategories = rawCategories.filter(
           (category) =>
@@ -112,57 +124,71 @@ export default function HomePage() {
         );
 
         setLatestCarpets(latest);
-        setMostSearchedCarpets(mostSearched);
+        setCarpetCatalog(latest);
         setExplicitHeroList(heroItems);
-        setHeroPool(poolForHero);
+        setHeroPool(latest);
+        setCategories(filteredCategories);
+        setCategoryCarpets(buildCategoryPreviewMap(filteredCategories, latest));
+        setLoading(false);
+
+        // Phase 2 (Priority 3 & 4): Middle & bottom sections loaded progressively
+        const [popularRes, prayerRes, ovalRes, mostSearchedRes, rollRes] =
+          await Promise.allSettled([
+            getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
+            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
+            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
+            getCarpets({ page: 1, limit: 8, sortBy: 'oldest', kind: 'carpet' }),
+            getCarpets({ page: 1, limit: 8, kind: 'roll' }),
+          ]);
+
+        if (cancelled) return;
+
+        const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
+        const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
+        const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
+        const mostSearched = mostSearchedRes.status === 'fulfilled' ? (mostSearchedRes.value.items ?? []) : [];
+        const roll = rollRes.status === 'fulfilled' ? (rollRes.value.items ?? []) : [];
+
         setPopularCarpets(popular);
         setPrayerMats(prayer);
         setOvalCarpets(oval);
+        setMostSearchedCarpets(mostSearched);
         setRollCarpets(roll);
-        setCarpetCatalog(latest); 
-        setCategories(filteredCategories);
 
-        const grouped = latest.reduce((acc, carpet) => {
-          const key = carpet.categoryId;
-          if (!acc[key]) acc[key] = [];
-          acc[key].push(carpet);
-          return acc;
-        }, {} as Record<string, Carpet[]>);
-
-        const pickPreview = (list: Carpet[]) =>
-          list.find((item) => item.images && item.images.length > 0 && item.images[0]) ?? list[0];
+        const combinedPool = [...latest, ...popular, ...mostSearched];
+        setHeroPool(combinedPool);
 
         const previewTargets = filteredCategories.slice(0, 12);
-        const previewMap: Record<string, Carpet> = {};
-
-        previewTargets.forEach((category) => {
-          const list = grouped[category.id] ?? [];
-          const preview = list.length ? pickPreview(list) : undefined;
-          if (preview) previewMap[category.id] = preview;
-        });
+        const previewMap = buildCategoryPreviewMap(filteredCategories, combinedPool);
+        setCategoryCarpets(previewMap);
 
         const missing = previewTargets.filter((category) => !previewMap[category.id]);
         if (missing.length > 0) {
           const missingRes = await Promise.allSettled(
-            missing.map((category) => getCarpets({ page: 1, limit: 6, categoryId: category.id })),
+            missing.map((category) => getCarpets({ page: 1, limit: 4, categoryId: category.id })),
           );
+          if (cancelled) return;
 
+          const updatedMap = { ...previewMap };
           missingRes.forEach((res, index) => {
             if (res.status !== 'fulfilled') return;
             const candidate = pickPreview(res.value.items ?? []);
-            if (candidate) previewMap[missing[index].id] = candidate;
+            if (candidate) updatedMap[missing[index].id] = candidate;
           });
+          setCategoryCarpets(updatedMap);
         }
-
-        setCategoryCarpets(previewMap);
       } catch (err) {
-        toast.error(getErrorMessage(err));
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          toast.error(getErrorMessage(err));
+          setLoading(false);
+        }
       }
     };
 
     void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -280,7 +306,23 @@ export default function HomePage() {
   }, [explicitHeroList, heroPool, latestCarpets]);
 
   return (
-    <div className="relative z-10 bg-[#fbfbfd] space-y-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)] pb-12" suppressHydrationWarning>
+    <>
+      <MobileHomeView
+        loading={loading}
+        heroSlides={heroCarpets}
+        latestCarpets={latestCarpets}
+        mostSearchedCarpets={mostSearchedCarpets}
+        popularCarpets={popularCarpets}
+        prayerMats={prayerMats}
+        ovalCarpets={ovalCarpets}
+        rollCarpets={rollCarpets}
+        categories={categories}
+        categoryCarpets={categoryCarpets}
+        copied={copied}
+        onCopyPhone={copyToClipboard}
+      />
+
+      <div className="hidden md:block relative z-10 bg-[#fbfbfd] space-y-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)] pb-12" suppressHydrationWarning>
       {/* 1. Dynamic Hero Section (NikeStyleSlider) */}
       <section className="w-full">
         <SectionReveal animation="fade-up" className="w-full">
@@ -301,7 +343,7 @@ export default function HomePage() {
               Barchasini ko'rish <span>-&gt;</span>
             </Link>
           </SectionHeading>
-          <CarpetList carpets={latestCarpets} loading={loading} emptyText="Yangi gilamlar topilmadi." />
+          <CarpetList carpets={latestCarpets} loading={loading} priorityCount={4} emptyText="Yangi gilamlar topilmadi." />
         </SectionReveal>
       </section>
 
@@ -389,11 +431,12 @@ export default function HomePage() {
                       >
                         <img
                           src={getImageUrl(preview?.images?.[0]) || fallbackCategoryImage}
-                          srcSet={buildImageSrcSet(getImageUrl(preview?.images?.[0]) || '', [180, 280, 420])}
-                          sizes="(max-width: 640px) 45vw, 220px"
                           alt={category.name}
+                          width={320}
+                          height={400}
                           loading="lazy"
                           decoding="async"
+                          fetchPriority="low"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-115"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-amber-950/80 via-transparent to-transparent opacity-80" />
@@ -469,11 +512,12 @@ export default function HomePage() {
                         <div className="aspect-[3/4] overflow-hidden">
                           <img
                             src={getPrimaryCarpetImage(carpet).primary}
-                            srcSet={buildImageSrcSet(getPrimaryCarpetImage(carpet).primary, [180, 320, 480])}
-                            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 280px"
                             alt={carpet.name}
+                            width={300}
+                            height={400}
                             loading="lazy"
                             decoding="async"
+                            fetchPriority="low"
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         </div>
@@ -560,7 +604,7 @@ export default function HomePage() {
 
       <Link
         href="/cart"
-        className="group fixed bottom-6 right-6 z-[9999] inline-flex h-16 w-[110px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl transition hover:-translate-y-0.5"
+        className="hidden md:inline-flex group fixed bottom-6 right-6 z-[9999] h-16 w-[110px] items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl transition hover:-translate-y-0.5"
       >
         <svg className="h-8 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 10l2 10h8l2-10H6zM9 10V8a3 3 0 0 1 6 0v2M9 14h6M10 17h4" /></svg>
         {cartCount > 0 ? (
@@ -569,6 +613,7 @@ export default function HomePage() {
           </span>
         ) : null}
       </Link>
-    </div>
+      </div>
+    </>
   );
 }

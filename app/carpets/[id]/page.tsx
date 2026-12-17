@@ -17,7 +17,6 @@ import { getPricePerM2 } from '@/utils/size';
 import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
 import type { Carpet } from '@/types/carpet';
 import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE } from '@/utils/carpet-image';
-import { buildImageSrcSet } from '@/utils/image-url';
 import RollTermsModal from '@/components/RollTermsModal';
 import ProductDetailsModal from '@/components/ProductDetailsModal';
 import { Heart, Star, ShoppingBag, ArrowLeftRight, ShieldCheck, Truck, ChevronRight, ChevronDown } from 'lucide-react';
@@ -822,8 +821,6 @@ export default function CarpetDetailPage() {
           >
             <img
               src={zoomImage}
-              srcSet={buildImageSrcSet(zoomImage, [480, 800, 1200], 75)}
-              sizes="(max-width: 1024px) 92vw, 560px"
               alt={carpet.name}
               className="w-full h-full object-contain p-4 bg-white transition-opacity duration-300"
               {...({ fetchPriority: 'high' } as any)}
@@ -845,15 +842,7 @@ export default function CarpetDetailPage() {
                     activeImage === idx ? 'border-primary ring-4 ring-primary/10' : 'border-transparent opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <img
-                    src={img}
-                    srcSet={buildImageSrcSet(img, [120, 200])}
-                    sizes="80px"
-                    className="h-full w-full object-cover"
-                    alt={`Thumb ${idx}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <img src={img} className="h-full w-full object-cover" alt={`Thumb ${idx}`} />
                 </button>
               ))}
             </div>
