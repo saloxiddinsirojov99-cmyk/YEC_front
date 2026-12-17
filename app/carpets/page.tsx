@@ -2,13 +2,18 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Circle, Filter, Search, Sparkles, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Check, Circle, Filter, Loader2, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import CarpetList from '@/components/CarpetList';
 import FilterPanel, { type CarpetFiltersState } from '@/components/FilterPanel';
 import Pagination from '@/components/Pagination';
 import { getCarpets, getCategories } from '@/services/carpet.service';
 import { getErrorMessage } from '@/services/api';
-import type { Carpet, Category } from '@/types/carpet';
+import type {
+  Carpet,
+  Category,
+  SizeSuggestionOption,
+  UniversalSearchMeta,
+} from '@/types/carpet';
 import { SectionReveal } from '@/components/ui/animation-wrapper';
 
 import { isSizeComplete } from '@/utils/size';
@@ -18,8 +23,10 @@ const isPrayerMatCategory = (name?: string) =>
 const isOvalCategory = (name?: string) =>
   (name ?? '').toLowerCase().includes('oval');
 
+// Keep dots, commas, × and * because size queries like "2.33x3", "2,5x3,5",
+// "2 × 3" must reach the backend untouched; only strip unsafe characters.
 const sanitizeNameSearch = (value: string) =>
-  value.replace(/[^\p{L}\p{N}\s-]+/gu, '');
+  value.replace(/[^\p{L}\p{N}\s.,×*\-]+/gu, '');
 
 const DESKTOP_LIMIT = 32;
 const MOBILE_LIMIT = 10;
@@ -65,6 +72,8 @@ function CarpetsContent() {
   const [filters, setFilters] = useState<CarpetFiltersState>(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState<CarpetFiltersState>(initialFilters);
   const [carpets, setCarpets] = useState<Carpet[]>([]);
+  const [searchMeta, setSearchMeta] = useState<UniversalSearchMeta | null>(null);
+  const [activeSuggestion, setActiveSuggestion] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -137,6 +146,10 @@ function CarpetsContent() {
       setCarpets((prev) => (append ? [...prev, ...nextItems] : nextItems));
       setTotal(res.meta?.total ?? nextItems.length);
       setPage(targetPage);
+      if (!append) {
+        setSearchMeta(res.search ?? null);
+        setActiveSuggestion(null);
+      }
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -214,6 +227,47 @@ function CarpetsContent() {
     return { bg: 'from-sky-600 to-blue-800', accent: 'text-sky-200' };
   }, [filters.kind]);
 
+  // Every standard-size suggestion is a real filter:
+  //  - ROLL_CUT ("2 metrlik metrajli gilam")  -> width search of that roll width
+  //  - READY_ALTERNATIVE ("2,50 × 3,50 metr")  -> exact size search
+  // The list below reloads in place (no page reload) and the URL stays in sync.
+  const handleSuggestionSelect = (
+    option: SizeSuggestionOption,
+    index: number,
+  ) => {
+    const next: CarpetFiltersState = { ...filters, size: '' };
+
+    if (option.kind === 'ROLL_CUT' && option.widthMeters) {
+      const widthCm = Math.round(option.widthMeters * 100);
+      // Width-only query: the backend then returns only rolls of this width.
+      next.search = widthCm % 100 === 0 ? `${widthCm / 100} metr` : `${widthCm} sm`;
+    } else if (option.href) {
+      const sizeParam = new URLSearchParams(
+        option.href.split('?')[1] ?? '',
+      ).get('size');
+      if (!sizeParam) return;
+      next.search = sizeParam;
+    } else {
+      return;
+    }
+
+    setActiveSuggestion(`${option.kind}-${index}`);
+    suppressAutoSearchRef.current = true;
+    setFilters(next);
+    setAppliedFilters(next);
+    void loadCarpets(next, 1, false);
+    window.setTimeout(() => {
+      suppressAutoSearchRef.current = false;
+    }, 1200);
+    window.setTimeout(() => {
+      document
+        .getElementById('carpet-results')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  };
+
+  const suggestion = searchMeta?.suggestion ?? null;
+
   return (
     <div className="space-y-10">
       {/* Dynamic Thematic Hero */}
@@ -280,7 +334,7 @@ function CarpetsContent() {
            </div>
         </SectionReveal>
 
-        <div className="space-y-8">
+        <div className="space-y-8" id="carpet-results">
             <div className="flex items-center justify-between border-b border-slate-100 pb-6">
                <h2 className="font-serif text-2xl font-bold text-slate-800">
                  {filters.search ? `'${filters.search}' qidiruv natijalari` : 'Barcha premium mahsulotlar'}
@@ -291,6 +345,54 @@ function CarpetsContent() {
                  </span>
                )}
             </div>
+
+           {suggestion && (
+             <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/70 p-5 shadow-sm md:p-6">
+               <div className="flex items-start gap-3">
+                 <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                   <Sparkles className="h-5 w-5" />
+                 </span>
+                 <div className="min-w-0 space-y-1">
+                   <p className="text-base font-bold text-amber-950 md:text-lg">{suggestion.title}</p>
+                   <p className="text-sm text-amber-800 md:text-[15px]">{suggestion.message}</p>
+                 </div>
+               </div>
+
+               {suggestion.options.length > 0 && (
+                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                   {suggestion.options.map((option, index) => {
+                     const key = `${option.kind}-${index}`;
+                     const isActive = activeSuggestion === key;
+                     return (
+                       <button
+                         key={key}
+                         type="button"
+                         aria-pressed={isActive}
+                         onClick={() => handleSuggestionSelect(option, index)}
+                         className={`group flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-200 active:scale-[0.98] ${
+                           isActive
+                             ? 'border-amber-500 bg-amber-100/90 shadow-md ring-2 ring-amber-400/50'
+                             : 'border-amber-200/80 bg-white/90 hover:border-amber-400 hover:shadow-md'
+                         }`}
+                       >
+                         <span className="min-w-0 space-y-1">
+                           <span className="block text-sm font-bold text-slate-900">{option.label}</span>
+                           <span className="block text-xs leading-relaxed text-slate-600 sm:text-sm">{option.message}</span>
+                         </span>
+                         {isActive && loading ? (
+                           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-amber-600" />
+                         ) : isActive ? (
+                           <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                         ) : option.href ? (
+                           <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 transition group-hover:translate-x-0.5" />
+                         ) : null}
+                       </button>
+                     );
+                   })}
+                 </div>
+               )}
+             </div>
+           )}
 
            <CarpetList carpets={carpets} loading={loading} emptyText="Afsuski, ushbu filtrlar bo'yicha mahsulot topilmadi." />
 
