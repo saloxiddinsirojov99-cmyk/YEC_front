@@ -78,7 +78,7 @@ export default function MetrajGilamlarPage() {
                 <span className="text-2xl">📏</span>
                 <div>
                   <p className="text-xs font-bold text-ink/50 uppercase tracking-wider">Kengliklar</p>
-                  <p className="text-sm font-semibold text-ink">80sm dan 400sm gacha</p>
+                  <p className="text-sm font-semibold text-ink">80 sm dan 500 sm gacha</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-2xl bg-white border border-orange-200 px-4 py-3 shadow-sm">
