@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import BranchLocations from '@/components/BranchLocations';
+import MetrajShowcase from '@/components/MetrajShowcase';
 import CarpetList from '@/components/CarpetList';
 import type { Carpet, Category } from '@/types/carpet';
 import { getImageUrl } from '@/services/api';
@@ -258,17 +259,13 @@ export default function MobileHomeView({
         </section>
       )}
 
-      {/* 9. Metraj gilamlar (2-column grid) */}
+      {/* 9. Metraj gilamlar - dedicated showcase with tape & scissors */}
       {(loading || rollCarpets.length > 0) && (
-        <section>
-          <SectionHeader title="Metraj gilamlar" href="/metraj-gilamlar" />
-          <div className="px-3">
-            <CarpetList
-              carpets={rollCarpets.slice(0, 4)}
-              loading={loading && rollCarpets.length === 0}
-            />
-          </div>
-        </section>
+        <MetrajShowcase
+          carpets={rollCarpets}
+          loading={loading && rollCarpets.length === 0}
+          variant="mobile"
+        />
       )}
 
       {/* 10. Biz haqimizda va aloqa */}

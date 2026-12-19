@@ -7,6 +7,7 @@ import CarpetCarousel from '@/components/CarpetCarousel';
 import NikeStyleSlider from '@/components/NikeStyleSlider';
 import MobileHomeView from '@/components/MobileHomeView';
 import BranchLocations from '@/components/BranchLocations';
+import MetrajShowcase from '@/components/MetrajShowcase';
 import { getCarpets, getCategories } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
@@ -477,73 +478,11 @@ export default function HomePage() {
 
       {/* 6.5. Metraj gilamlar (ROLL) */}
       {(rollCarpets.length > 0 || loading) && (
-        <section className="relative overflow-hidden py-16 bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50/30">
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-orange-200/20 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-amber-300/15 rounded-full blur-[80px] pointer-events-none" />
-          <SectionReveal animation="slide-right" className="section-shell relative z-10">
-            <div className="section-breathe relative overflow-hidden rounded-[2.5rem] border border-orange-400/20 bg-white/50 p-4 sm:p-8 shadow-xl md:p-12 backdrop-blur-md">
-              <SectionHeading className="relative z-10 mb-10 flex flex-wrap items-end justify-between gap-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.4em] text-orange-600">Metraj · ROLL</p>
-                  <h2 className="text-premium font-serif text-3xl md:text-5xl">Metraj Gilamlar</h2>
-                  <p className="mt-2 text-sm text-ink/50 max-w-md">
-                    Kerakli uzunlikni o&apos;lchangizga qarab kesib beramiz. m² bo&apos;yicha narxlanadi.
-                  </p>
-                </div>
-                <Link href="/metraj-gilamlar" className="group scale-in inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-white px-6 py-2.5 text-sm font-bold text-orange-700 shadow-sm transition-all duration-300 hover:-translate-y-1">
-                  Barchasini ko&apos;rish <span>-&gt;</span>
-                </Link>
-              </SectionHeading>
-
-              <div className="relative z-10">
-                {loading ? (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-orange-100/50" />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                    {rollCarpets.slice(0, 8).map((carpet) => (
-                      <Link
-                        key={carpet.id}
-                        href={`/carpets/${carpet.slug || carpet.id}`}
-                        className="group relative block overflow-hidden rounded-2xl bg-white border border-orange-200/50 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
-                      >
-                        <div className="aspect-[3/4] overflow-hidden">
-                          <img
-                            src={getPrimaryCarpetImage(carpet).primary}
-                            alt={carpet.name}
-                            width={300}
-                            height={400}
-                            loading="lazy"
-                            decoding="async"
-                            fetchPriority="low"
-                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                          />
-                        </div>
-                        <div className="absolute top-2 right-2">
-                          <span className="inline-flex items-center rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white shadow">
-                            📏 ROLL
-                          </span>
-                        </div>
-                        <div className="p-3">
-                          <p className="text-xs font-semibold text-ink truncate">{carpet.name}</p>
-                          <p className="text-xs text-ink/50 mt-0.5">{carpet.material}</p>
-                          {Number(carpet.price) > 0 && (
-                            <p className="text-xs font-bold text-orange-700 mt-1">
-                              {new Intl.NumberFormat('uz-UZ').format(Number(carpet.price))} so&apos;m / m²
-                            </p>
-                          )}
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </SectionReveal>
-        </section>
+        <MetrajShowcase
+          carpets={rollCarpets}
+          loading={loading && rollCarpets.length === 0}
+          variant="desktop"
+        />
       )}
 
       {/* About & Contact */}
