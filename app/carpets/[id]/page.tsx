@@ -7,16 +7,15 @@ import { createPortal } from 'react-dom';
 import { formatPrice, formatDateOnly, getErrorMessage } from '@/services/api';
 import { getToken, getUserFromToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
-import CarpetCard from '@/components/CarpetCard';
-import RecommendedCarpetCard from '@/components/RecommendedCarpetCard';
-import OldestCarpetSlider from '@/components/OldestCarpetSlider';
+import ProductRecommendations from '@/components/product/ProductRecommendations';
 import { getCarpetById, getCarpets } from '@/services/carpet.service';
 import { addToCart, getCartItems } from '@/services/cart.service';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
 import { getPricePerM2 } from '@/utils/size';
 import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
 import type { Carpet } from '@/types/carpet';
-import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE } from '@/utils/carpet-image';
+import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
+import { getImageUrl } from '@/services/api';
 import RollTermsModal from '@/components/RollTermsModal';
 import ProductDetailsModal from '@/components/ProductDetailsModal';
 import { Heart, Star, ShoppingBag, ArrowLeftRight, ShieldCheck, Truck, ChevronRight, ChevronDown } from 'lucide-react';
@@ -161,11 +160,6 @@ export default function CarpetDetailPage() {
   const [isHovering, setIsHovering] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
-  const [similarCarpets, setSimilarCarpets] = useState<Carpet[]>([]);
-  const [discoverCarpets, setDiscoverCarpets] = useState<Carpet[]>([]);
-  const [oldestCarpets, setOldestCarpets] = useState<Carpet[]>([]);
-  const [loadingSimilar, setLoadingSimilar] = useState(false);
-  const [loadingOldest, setLoadingOldest] = useState(false);
   const [similarDesigns, setSimilarDesigns] = useState<Carpet[]>([]);
   const [loadingSimilarDesigns, setLoadingSimilarDesigns] = useState(false);
   const [loadedCollection, setLoadedCollection] = useState<string>('');
@@ -399,131 +393,6 @@ export default function CarpetDetailPage() {
     return () => window.removeEventListener('yec-like-changed', handleLikeChange);
   }, [carpet?.id]);
 
-  // Load similar carpets (filter current out)
-  useEffect(() => {
-    if (!carpet?.categoryId) return;
-
-    const loadSimilar = async () => {
-      try {
-        setLoadingSimilar(true);
-        const [response, randomResponse] = await Promise.all([
-          getCarpets({
-            page: 1,
-            limit: 100,
-            categoryId: carpet.categoryId,
-            sortBy: 'oldest',
-          }),
-          getCarpets({
-            page: 1,
-            limit: 100,
-            showAll: true,
-            sortBy: 'oldest',
-          })
-        ]);
-
-        const categoryItems = response.items ?? [];
-        const allItems = randomResponse.items ?? [];
-
-        // Group similar items and filter out current (unique names)
-        const seenSimilarNames = new Set<string>();
-        const uniqueSimilar: Carpet[] = [];
-        for (const item of categoryItems) {
-          if (item.id === carpet.id || item.name.toLowerCase() === carpet.name.toLowerCase()) {
-            continue;
-          }
-          const nameKey = item.name.trim().toLowerCase();
-          if (!seenSimilarNames.has(nameKey)) {
-            seenSimilarNames.add(nameKey);
-            uniqueSimilar.push(item);
-          }
-        }
-        
-        let similar = uniqueSimilar.sort(() => Math.random() - 0.5);
-
-        // Group discover items and filter out duplicates and active
-        const activeIds = new Set([carpet.id, ...similar.map((s) => s.id)]);
-        const seenDiscoverNames = new Set<string>();
-        
-        // Exclude current carpet name and already matched similar names from discover
-        seenDiscoverNames.add(carpet.name.trim().toLowerCase());
-        similar.forEach(s => seenDiscoverNames.add(s.name.trim().toLowerCase()));
-
-        const uniqueDiscover: Carpet[] = [];
-        for (const item of allItems) {
-          if (activeIds.has(item.id)) {
-            continue;
-          }
-          const nameKey = item.name.trim().toLowerCase();
-          if (!seenDiscoverNames.has(nameKey)) {
-            seenDiscoverNames.add(nameKey);
-            uniqueDiscover.push(item);
-          }
-        }
-
-        const discover = uniqueDiscover.sort(() => Math.random() - 0.5);
-
-        // If similar has less than 4 items, fill it from discover
-        if (similar.length < 4) {
-          const needed = 4 - similar.length;
-          const fillItems = discover.slice(0, needed);
-          similar = [...similar, ...fillItems];
-          
-          const filledIds = new Set(fillItems.map(f => f.id));
-          const remainingDiscover = discover.filter(d => !filledIds.has(d.id));
-          
-          setSimilarCarpets(similar);
-          setDiscoverCarpets(remainingDiscover.slice(0, 12));
-        } else {
-          setSimilarCarpets(similar.slice(0, 4));
-          setDiscoverCarpets(discover.slice(0, 12));
-        }
-      } catch {
-        setSimilarCarpets([]);
-        setDiscoverCarpets([]);
-      } finally {
-        setLoadingSimilar(false);
-      }
-    };
-
-    void loadSimilar();
-  }, [carpet?.id, carpet?.categoryId, carpet?.name]);
-
-  // Load oldest top 10 carpets
-  useEffect(() => {
-    const loadOldest = async () => {
-      try {
-        setLoadingOldest(true);
-        const res = await getCarpets({
-          page: 1,
-          limit: 100,
-          sortBy: 'oldest',
-          showAll: true,
-        });
-        const items = res.items ?? [];
-        
-        // Filter by unique name to avoid duplicates
-        const seenNames = new Set<string>();
-        const uniqueItems: Carpet[] = [];
-        for (const item of items) {
-          const nameKey = item.name.trim().toLowerCase();
-          if (!seenNames.has(nameKey)) {
-            seenNames.add(nameKey);
-            uniqueItems.push(item);
-          }
-        }
-        
-        // Shuffle and limit to 10
-        const shuffled = uniqueItems.sort(() => Math.random() - 0.5);
-        setOldestCarpets(shuffled.slice(0, 10));
-      } catch (err) {
-        console.error('Failed to load oldest carpets:', err);
-      } finally {
-        setLoadingOldest(false);
-      }
-    };
-    void loadOldest();
-  }, []);
-
   // Load visual similar designs for ROLL carpets (priority on same collection, unique designCode)
   useEffect(() => {
     if (!carpet?.id || carpet.type !== 'ROLL' || !currentCollection) {
@@ -713,7 +582,9 @@ export default function CarpetDetailPage() {
     );
   }
 
-  const images = carpet.images?.length > 0 ? carpet.images : [placeholder];
+  const images = (carpet.images?.length > 0 ? carpet.images : [placeholder]).map(
+    (img) => getImageUrl(img) || img,
+  );
   const discountPercent = clampDiscountPercent(carpet.discountPercent);
   const discountedPrice = getDiscountedPrice(Number(carpet.price), discountPercent);
   const isPrayer = (carpet.category?.name ?? '').toLowerCase().includes('joynamoz');
@@ -768,7 +639,9 @@ export default function CarpetDetailPage() {
     setLengthCmStr(String(parsed).padStart(2, '0'));
   };
 
-  const zoomImage = images[activeImage];
+  const zoomImage = images[activeImage] ?? images[0];
+  const zoomOptimized = getOptimizedImageUrl(zoomImage, 1200);
+  const zoomSrcSet = getOptimizedSrcSet(zoomImage, [480, 900, 1400]);
 
   const openZoom = () => {
     setIsZoomOpen(true);
@@ -803,6 +676,12 @@ export default function CarpetDetailPage() {
 
   return (
     <div className="section-shell py-8 max-w-6xl mx-auto">
+      <link
+        rel="preload"
+        as="image"
+        href={zoomOptimized ?? zoomImage}
+        {...({ imageSrcSet: zoomSrcSet, imageSizes: '(max-width: 768px) 100vw, 640px' } as any)}
+      />
       {/* Breadcrumb / Back link */}
       <div className="flex items-center gap-1 text-xs text-ink/40 mb-6 font-medium">
         <Link href="/" className="hover:text-primary transition">Bosh sahifa</Link>
@@ -827,8 +706,12 @@ export default function CarpetDetailPage() {
                 max limits), so the visible box always equals the drawn rug:
                 no giant empty square and no stretching/cropping. */}
             <img
-              src={zoomImage}
+              src={zoomOptimized ?? zoomImage}
+              srcSet={zoomSrcSet}
+              sizes="(max-width: 768px) 100vw, 640px"
               alt={carpet.name}
+              loading="eager"
+              decoding="async"
               className={
                 isRoll
                   ? // Metraj rolls use their own stage: long fabric photos are
@@ -836,6 +719,13 @@ export default function CarpetDetailPage() {
                     'block h-auto max-h-[42vh] w-auto max-w-full object-contain object-center transition-opacity duration-300 sm:max-h-[52vh]'
                   : 'block h-auto max-h-[52vh] w-auto max-w-full object-contain transition-opacity duration-300 sm:max-h-[60vh]'
               }
+              onError={(event) => {
+                const img = event.currentTarget;
+                if (img.dataset.fallbackApplied === '1') return;
+                img.dataset.fallbackApplied = '1';
+                img.removeAttribute('srcset');
+                img.src = zoomImage;
+              }}
               {...({ fetchPriority: 'high' } as any)}
             />
             {discountPercent > 0 && (
@@ -855,7 +745,17 @@ export default function CarpetDetailPage() {
                     activeImage === idx ? 'border-primary ring-4 ring-primary/10' : 'border-transparent opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} className="h-full w-full object-cover" alt={`Thumb ${idx}`} />
+                  <img
+                    src={getOptimizedImageUrl(img, 160) ?? img}
+                    srcSet={getOptimizedSrcSet(img, [96, 160, 240])}
+                    sizes="80px"
+                    className="h-full w-full object-cover"
+                    alt={`Thumb ${idx}`}
+                    width={80}
+                    height={80}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </button>
               ))}
             </div>
@@ -928,8 +828,12 @@ export default function CarpetDetailPage() {
                           aria-label={`Tanlash: ${design.name}`}
                         >
                           <img
-                            src={imageUrl}
+                            src={getOptimizedImageUrl(imageUrl, 160) ?? imageUrl}
+                            srcSet={getOptimizedSrcSet(imageUrl, [96, 160, 240])}
+                            sizes="96px"
                             alt={design.name}
+                            width={96}
+                            height={96}
                             onError={(e) => {
                               e.currentTarget.src = FALLBACK_CARPET_IMAGE;
                             }}
@@ -1435,46 +1339,7 @@ export default function CarpetDetailPage() {
         </div>
       </div>
 
-      {/* Similar Carpets (Sizga yoqishi mumkin) */}
-      {similarCarpets.length > 0 && (
-        <section className="mt-16 border-t border-sand/40 pt-10">
-          <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Sizga yoqishi mumkin</p>
-            <h2 className="font-serif text-3xl md:text-4xl text-ink font-bold mt-1">Shu kolleksiyadagi mahsulotlar</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 justify-items-center">
-            {similarCarpets.map((c) => (
-              <RecommendedCarpetCard key={c.id} carpet={c} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Discover more random carpets */}
-      {discoverCarpets.length > 0 && (
-        <section className="mt-16 border-t border-sand/40 pt-10">
-          <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Tavsiyalar</p>
-            <h2 className="font-serif text-3xl md:text-4xl text-ink font-bold mt-1 font-serif">Kashf eting</h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 justify-items-center">
-            {discoverCarpets.map((c) => (
-              <RecommendedCarpetCard key={c.id} carpet={c} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Oldest carpets horizontal slider */}
-      {oldestCarpets.length > 0 && (
-        <section className="mt-16 border-t border-sand/40 pt-10">
-          <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Tavsiyalar</p>
-            <h2 className="font-serif text-3xl md:text-4xl text-ink font-bold mt-1">Shunga o&apos;xshash gilamlar</h2>
-          </div>
-          <OldestCarpetSlider carpets={oldestCarpets} />
-        </section>
-      )}
+      <ProductRecommendations carpetId={carpet.id} />
 
       {/* Roll terms confirmation modal */}
       <RollTermsModal
@@ -1579,7 +1444,7 @@ export default function CarpetDetailPage() {
                 onMouseLeave={() => setZoomOrigin('50% 50%')}
               >
                 <img
-                  src={zoomImage}
+                  src={zoomOptimized ?? zoomImage}
                   alt={`${carpet.name} zoom`}
                   className={`max-h-full max-w-full bg-white object-contain transition-transform duration-300 rounded-lg shadow-2xl ${
                     zoomLevel > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'

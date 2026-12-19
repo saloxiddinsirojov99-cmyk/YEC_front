@@ -1,5 +1,11 @@
 import { api } from './api';
-import type { Carpet, CarpetListResponse, CarpetQuery, Category } from '@/types/carpet';
+import type {
+  Carpet,
+  CarpetListResponse,
+  CarpetQuery,
+  Category,
+  MetrajWidthGroup,
+} from '@/types/carpet';
 
 export type CollectionM2PriceLookup = {
   found: boolean;
@@ -92,6 +98,54 @@ export async function getMostLiked(): Promise<Carpet[]> {
 export async function getCarpetById(id: string, signal?: AbortSignal): Promise<Carpet> {
   const { data } = await api.get<Carpet>(`/carpets/${id}`, { signal });
   return data;
+}
+
+/** Section 1: exactly 4 products from the same collection. */
+export async function getCollectionRecommendations(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>(
+    `/carpets/${id}/recommendations/collection`,
+    { signal },
+  );
+  return data.items ?? [];
+}
+
+/** Section 2: 10 products sharing the same real dimensions. */
+export async function getSameDimensionRecommendations(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>(
+    `/carpets/${id}/recommendations/same-dimensions`,
+    { signal },
+  );
+  return data.items ?? [];
+}
+
+/** Section 3: metraj carpets grouped by the widths derived from the product. */
+export async function getMetrajWidthRecommendations(
+  id: string,
+  signal?: AbortSignal,
+): Promise<MetrajWidthGroup[]> {
+  const { data } = await api.get<{ groups: MetrajWidthGroup[] }>(
+    `/carpets/${id}/recommendations/metraj-widths`,
+    { signal },
+  );
+  return data.groups ?? [];
+}
+
+/** Section 5: 10 random products spread across categories. */
+export async function getDiscoverRecommendations(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>(
+    `/carpets/${id}/recommendations/discover`,
+    { signal },
+  );
+  return data.items ?? [];
 }
 
 export async function getCategories(): Promise<Category[]> {

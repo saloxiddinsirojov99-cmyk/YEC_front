@@ -1,5 +1,10 @@
 import type { Carpet } from '@/types/carpet';
-import { getImageUrl } from '@/services/api';
+import {
+  API_BASE_URL,
+  ASSETS_CDN_URL,
+  BACKEND_ROOT_URL,
+  getImageUrl,
+} from '@/services/api';
 
 /**
  * Fallback placeholder image shown when no carpet image is available.
@@ -72,4 +77,91 @@ export function getCollectionImageFromDesignCode(
 
   const code = designCode.trim();
   return `/images/collections/${slug}/${code}.jpg`;
+}
+
+const OPTIMIZABLE_EXTENSION = /\.(jpe?g|png|webp|avif)(\?.*)?$/i;
+
+/**
+ * Returns true when the backend media endpoint can safely fetch and resize
+ * this image (R2 CDN, local uploads or the backend itself).
+ */
+const isOptimizableSource = (url: string): boolean => {
+  if (url.startsWith('/uploads/')) return true;
+  if (!/^https?:\/\//i.test(url)) return false;
+  if (!OPTIMIZABLE_EXTENSION.test(url)) return false;
+
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    const assetsHost = (() => {
+      try {
+        return new URL(ASSETS_CDN_URL).hostname.toLowerCase();
+      } catch {
+        return '';
+      }
+    })();
+    const backendHost = (() => {
+      try {
+        return new URL(BACKEND_ROOT_URL).hostname.toLowerCase();
+      } catch {
+        return '';
+      }
+    })();
+    return (
+      host.endsWith('.r2.dev') ||
+      (assetsHost && host === assetsHost) ||
+      (backendHost && host === backendHost) ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    );
+  } catch {
+    return false;
+  }
+};
+
+export type OptimizedFormat = 'auto' | 'webp' | 'avif' | 'jpeg';
+
+/**
+ * Builds a URL for the backend media optimizer. Falls back to the original
+ * URL whenever optimization is not possible, so callers never render a broken
+ * image because of this helper.
+ */
+export function getOptimizedImageUrl(
+  url: string | null | undefined,
+  width: number,
+  format: OptimizedFormat = 'auto',
+): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('data:') || /\.svg(\?.*)?$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (!isOptimizableSource(trimmed)) return trimmed;
+
+  const safeWidth = Math.max(48, Math.min(2000, Math.round(width)));
+  const params = new URLSearchParams({
+    src: trimmed,
+    w: String(safeWidth),
+    f: format,
+  });
+  return `${API_BASE_URL}/media/image?${params.toString()}`;
+}
+
+/**
+ * Builds a `srcSet` string for responsive image loading. Returns undefined
+ * when none of the widths can be optimized.
+ */
+export function getOptimizedSrcSet(
+  url: string | null | undefined,
+  widths: number[],
+  format: OptimizedFormat = 'auto',
+): string | undefined {
+  if (!url) return undefined;
+  const entries = widths
+    .map((width) => {
+      const optimized = getOptimizedImageUrl(url, width, format);
+      return optimized ? `${optimized} ${width}w` : null;
+    })
+    .filter((entry): entry is string => Boolean(entry));
+  return entries.length > 1 ? entries.join(', ') : undefined;
 }

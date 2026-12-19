@@ -117,3 +117,26 @@ export type CarpetQuery = {
   collection?: string;
   excludeId?: string;
 };
+
+export type MetrajWidthItem = {
+  id: string;
+  name: string;
+  designCode: string | null;
+  uniqueCode: string | null;
+  patternCode: string | null;
+  image: string | null;
+  images: string[];
+  category: string | null;
+  widthCm: number;
+  availableLengthCm: number;
+  pricePerM2: number;
+  discountPercent: number;
+};
+
+export type MetrajWidthGroup = {
+  key: string;
+  label: string;
+  targetWidthCm: number;
+  widthCm: number | null;
+  items: MetrajWidthItem[];
+};

@@ -13,7 +13,15 @@ type Props = {
   title?: string;
   eyebrow?: string;
   subtitle?: string;
-  theme?: 'searched' | 'popular';
+  theme?: 'searched' | 'popular' | 'similar' | 'showroom';
+  /** Hide the desktop prev/next buttons (used on the product page). */
+  showArrows?: boolean;
+  /** Cards per slide on phones (1 gives one card per slide). */
+  perViewMobile?: number;
+  /** Hard cap on rendered items (the carousel is designed for 10). */
+  maxItems?: number;
+  /** Optional override for the widest card on large screens. */
+  maxSlideWidth?: number;
 };
 
 const AUTO_MS = 3000;
@@ -27,11 +35,29 @@ export default function MostSearchedShowcase({
   eyebrow = 'YEC tanlovi',
   subtitle = "Mijozlarimiz eng ko'p tanlayotgan premium gilamlar.",
   theme = 'searched',
+  showArrows = true,
+  perViewMobile = 2,
+  maxItems = 10,
+  maxSlideWidth,
 }: Props) {
   const isDesktop = variant === 'desktop';
-  const shellClass = theme === 'popular' ? 'most-liked-showcase' : 'most-searched-showcase';
-  const patternClass = theme === 'popular' ? 'ml-pattern' : 'ms-pattern';
-  const items = carpets.slice(0, 10);
+  const shellClass =
+    theme === 'popular'
+      ? 'most-liked-showcase'
+      : theme === 'similar'
+        ? 'most-similar-showcase'
+        : theme === 'showroom'
+          ? 'most-showroom-showcase'
+          : 'most-searched-showcase';
+  const patternClass =
+    theme === 'popular'
+      ? 'ml-pattern'
+      : theme === 'similar'
+        ? 'msim-pattern'
+        : theme === 'showroom'
+          ? 'msr-pattern'
+          : 'ms-pattern';
+  const items = carpets.slice(0, maxItems);
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [pos, setPos] = useState(0);
@@ -48,8 +74,16 @@ export default function MostSearchedShowcase({
   // Compact card proportions on every screen: 2 columns on phones, 3 on
   // tablets, 4 on laptops and 5 on very wide screens, with a hard cap so a
   // card never grows beyond the lower homepage sections.
-  const perView = width >= 1536 ? 5 : width >= 1024 ? 4 : width >= 768 ? 3 : 2;
-  const maxSlideW = isDesktop ? 300 : 220;
+  const perView =
+    width >= 1536
+      ? 5
+      : width >= 1024
+        ? 4
+        : width >= 768
+          ? 3
+          : Math.max(1, perViewMobile);
+  const maxSlideW =
+    perView <= 1 ? width : (maxSlideWidth ?? (isDesktop ? 300 : 220));
   const slideW = width > 0 ? Math.min(width / perView, maxSlideW) : 0;
   const clones = Math.min(5, Math.max(1, n - 1));
   const canLoop = n > 1;
@@ -169,22 +203,26 @@ export default function MostSearchedShowcase({
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Oldingi gilam"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e3b04b]/50 bg-white text-[#7a5203] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e3b04b] hover:shadow-md active:scale-95"
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Keyingi gilam"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e3b04b]/50 bg-white text-[#7a5203] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e3b04b] hover:shadow-md active:scale-95"
-        >
-          <ChevronRight size={18} />
-        </button>
+        {showArrows ? (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Oldingi gilam"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e3b04b]/50 bg-white text-[#7a5203] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e3b04b] hover:shadow-md active:scale-95"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Keyingi gilam"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e3b04b]/50 bg-white text-[#7a5203] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e3b04b] hover:shadow-md active:scale-95"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </>
+        ) : null}
         <Link
           href="/carpets"
           className="group inline-flex items-center gap-2 rounded-full border border-[#e3b04b]/50 bg-white px-6 py-3 text-sm font-bold text-[#7a5203] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e3b04b] hover:shadow-md"

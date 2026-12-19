@@ -17,6 +17,8 @@ import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
 import {
   FALLBACK_CARPET_IMAGE,
+  getOptimizedImageUrl,
+  getOptimizedSrcSet,
   getPrimaryCarpetImage,
 } from '@/utils/carpet-image';
 import { buildAdminCarpetEditUrl } from '@/utils/admin-carpet-edit';
@@ -94,10 +96,22 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   const adminEditUrl = useMemo(() => buildAdminCarpetEditUrl(carpet), [carpet]);
   const [imageSrc, setImageSrc] = useState(imageCandidate.primary);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [useOptimized, setUseOptimized] = useState(true);
+
+  const optimizedSrc = useMemo(
+    () => getOptimizedImageUrl(imageCandidate.primary, 480),
+    [imageCandidate.primary],
+  );
+  const optimizedSrcSet = useMemo(
+    () => getOptimizedSrcSet(imageCandidate.primary, [240, 360, 480, 640]),
+    [imageCandidate.primary],
+  );
+  const displaySrc = useOptimized && optimizedSrc ? optimizedSrc : imageSrc;
 
   useEffect(() => {
     setImageSrc(imageCandidate.primary);
     setImageLoaded(false);
+    setUseOptimized(true);
   }, [imageCandidate.primary]);
   
   const openDetail = () => {
@@ -282,7 +296,9 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
           <div className="absolute inset-0 animate-pulse bg-slate-200/70" aria-hidden="true" />
         )}
         <img
-          src={imageSrc}
+          src={displaySrc}
+          srcSet={useOptimized ? optimizedSrcSet : undefined}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
           alt={carpet.name}
           width={400}
           height={500}
@@ -292,6 +308,10 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
           draggable={false}
           onLoad={() => setImageLoaded(true)}
           onError={() => {
+            if (useOptimized && optimizedSrc && optimizedSrc !== imageCandidate.primary) {
+              setUseOptimized(false);
+              return;
+            }
             if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
               setImageSrc(imageCandidate.fallback);
               return;

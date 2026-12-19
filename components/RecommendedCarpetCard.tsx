@@ -8,7 +8,7 @@ import { addToCart, getCartItems } from '@/services/cart.service';
 import { getToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
-import { FALLBACK_CARPET_IMAGE, getPrimaryCarpetImage } from '@/utils/carpet-image';
+import { FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet, getPrimaryCarpetImage } from '@/utils/carpet-image';
 
 type Props = {
   carpet: Carpet & { likes?: number };
@@ -24,9 +24,20 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
   const discountedPrice = getDiscountedPrice(carpet.price, discountPercent);
   const imageCandidate = useMemo(() => getPrimaryCarpetImage(carpet), [carpet]);
   const [imageSrc, setImageSrc] = useState(imageCandidate.primary);
+  const [useOptimized, setUseOptimized] = useState(true);
+  const optimizedSrc = useMemo(
+    () => getOptimizedImageUrl(imageCandidate.primary, 480),
+    [imageCandidate.primary],
+  );
+  const optimizedSrcSet = useMemo(
+    () => getOptimizedSrcSet(imageCandidate.primary, [290, 360, 480, 640]),
+    [imageCandidate.primary],
+  );
+  const displaySrc = useOptimized && optimizedSrc ? optimizedSrc : imageSrc;
 
   useEffect(() => {
     setImageSrc(imageCandidate.primary);
+    setUseOptimized(true);
   }, [imageCandidate.primary]);
 
   const openDetail = () => {
@@ -111,10 +122,20 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
       {/* Image container: Height 360px, object-fit cover */}
       <div className="relative w-full rounded-2xl overflow-hidden mb-5" style={{ height: '360px' }}>
         <img
-          src={imageSrc}
+          src={displaySrc}
+          srcSet={useOptimized ? optimizedSrcSet : undefined}
+          sizes="(max-width: 640px) 90vw, 320px"
           alt={carpet.name}
+          width={320}
+          height={360}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           onError={() => {
+            if (useOptimized && optimizedSrc && optimizedSrc !== imageCandidate.primary) {
+              setUseOptimized(false);
+              return;
+            }
             if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
               setImageSrc(imageCandidate.fallback);
               return;

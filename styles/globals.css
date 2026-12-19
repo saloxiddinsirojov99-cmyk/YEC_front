@@ -661,3 +661,60 @@
     repeating-linear-gradient(135deg, rgba(176, 138, 74, 0.03) 0 1px, transparent 1px 24px);
   background-size: 24px 24px, auto;
 }
+
+/* Same-dimension showcase: cool geometric lattice, clearly different from
+   the warm "searched" and gold "popular" identities. */
+.most-similar-showcase {
+  background-color: #f4f7fa;
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(59, 130, 246, 0.09), transparent 42%),
+    radial-gradient(circle at 95% 100%, rgba(148, 163, 184, 0.14), transparent 48%);
+}
+
+.msim-pattern {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(71, 85, 105, 0.045) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgba(71, 85, 105, 0.045) 0 1px, transparent 1px 26px);
+}
+
+/* Neutral showroom identity for the "you may like" carousel. */
+.most-showroom-showcase {
+  background-color: #f8f7f4;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(120, 113, 108, 0.08), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgba(214, 211, 209, 0.18), transparent 45%);
+}
+
+.msr-pattern {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(120, 113, 108, 0.06) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+
+/* Product-page section identities (each visibly different). */
+.rec-collection {
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(227, 176, 75, 0.16), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(168, 117, 10, 0.07), transparent 46%);
+}
+
+.rec-collection-pattern {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(176, 138, 74, 0.05) 0 1px, transparent 1px 18px);
+}
+
+.rec-metraj {
+  background-color: #f3f8f6;
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.09), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(13, 148, 136, 0.08), transparent 46%);
+}
+
+/* Ruler-like ticks for the measurement-themed metraj section. */
+.rec-metraj-pattern {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(13, 148, 136, 0.07) 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(0deg, rgba(13, 148, 136, 0.035) 0 1px, transparent 1px 40px);
+  background-position: bottom left, left center;
+}

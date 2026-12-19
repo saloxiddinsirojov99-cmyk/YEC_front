@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ArrowRight, Heart, Ruler } from 'lucide-react';
 import type { Carpet } from '@/types/carpet';
 import { formatPrice } from '@/services/api';
-import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE } from '@/utils/carpet-image';
+import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
 import { getToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { likeCarpet } from '@/services/like.service';
@@ -127,12 +127,23 @@ function MetrajCard({ carpet, large = false }: { carpet: Carpet; large?: boolean
         aria-label={carpet.name}
       >
         <img
-          src={imageSrc}
+          src={getOptimizedImageUrl(imageSrc, 480) ?? imageSrc}
+          srcSet={getOptimizedSrcSet(imageSrc, [240, 360, 480, 640])}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
           alt={carpet.name}
+          width={400}
+          height={500}
           loading="lazy"
           decoding="async"
           draggable={false}
-          onError={() => {
+          onError={(event) => {
+            const img = event.currentTarget;
+            if (img.dataset.fallbackApplied !== '1') {
+              img.dataset.fallbackApplied = '1';
+              img.removeAttribute('srcset');
+              img.src = imageSrc;
+              return;
+            }
             if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
               setImageSrc(imageCandidate.fallback);
               return;
