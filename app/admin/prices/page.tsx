@@ -9,6 +9,27 @@ type UpdateM2PriceResponse = {
   m2Price?: number;
 };
 
+type M2PriceDiagnostics = {
+  requestId?: string;
+  httpStatus?: number;
+  prismaCode?: string;
+  errorType?: string;
+  batch?: number;
+  batches?: number;
+  statementFrom?: number;
+  statementTo?: number;
+  reason?: string;
+};
+
+const DIAGNOSTIC_ROWS: { key: keyof M2PriceDiagnostics; label: string }[] = [
+  { key: 'httpStatus', label: 'HTTP status' },
+  { key: 'prismaCode', label: 'Prisma code' },
+  { key: 'errorType', label: 'Xato turi' },
+  { key: 'requestId', label: 'Request ID' },
+  { key: 'batch', label: 'Batch' },
+  { key: 'statementFrom', label: 'Statement' },
+];
+
 export default function AdminPricesPage() {
   const [nameOptions, setNameOptions] = useState<string[]>([]);
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
@@ -18,6 +39,7 @@ export default function AdminPricesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [diagnostics, setDiagnostics] = useState<M2PriceDiagnostics | null>(null);
 
   useEffect(() => {
     const loadNames = async () => {
@@ -58,6 +80,7 @@ export default function AdminPricesPage() {
     setM2PriceInput('');
     setError('');
     setStatus('');
+    setDiagnostics(null);
   };
 
   const applyM2Price = async () => {
@@ -78,6 +101,7 @@ export default function AdminPricesPage() {
       setSaving(true);
       setError('');
       setStatus('');
+      setDiagnostics(null);
 
       const { data } = await api.patch<UpdateM2PriceResponse>('/carpets/m2-price', {
         names: selectedNames,
@@ -90,6 +114,8 @@ export default function AdminPricesPage() {
       );
     } catch (err) {
       setError(getErrorMessage(err));
+      const diag = (err as any)?.response?.data?.diagnostics;
+      setDiagnostics(diag && typeof diag === 'object' ? (diag as M2PriceDiagnostics) : null);
     } finally {
       setSaving(false);
     }
@@ -125,6 +151,33 @@ export default function AdminPricesPage() {
         <p className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </p>
+      ) : null}
+
+      {diagnostics ? (
+        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+            Diagnostika (maxfiy ma&apos;lumotlar ko&apos;rsatilmaydi)
+          </p>
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+            {DIAGNOSTIC_ROWS.map((row) =>
+              diagnostics[row.key] !== undefined && diagnostics[row.key] !== null ? (
+                <div key={row.key} className="min-w-0">
+                  <dt className="text-[9px] font-bold uppercase tracking-wide text-amber-700/70">{row.label}</dt>
+                  <dd className="truncate font-mono text-[11px] font-semibold">
+                    {row.key === 'batch'
+                      ? `${diagnostics.batch}/${diagnostics.batches}`
+                      : row.key === 'statementFrom'
+                        ? `${diagnostics.statementFrom}-${diagnostics.statementTo}`
+                        : String(diagnostics[row.key])}
+                  </dd>
+                </div>
+              ) : null,
+            )}
+          </dl>
+          {diagnostics.reason ? (
+            <p className="mt-2 break-words font-mono text-[11px] text-amber-800">{diagnostics.reason}</p>
+          ) : null}
+        </div>
       ) : null}
 
       {status ? (
