@@ -26,14 +26,19 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
   const [dragDelta, setDragDelta] = useState(0);
   const [paused, setPaused] = useState(false);
   const startXRef = useRef(0);
+  const dragDeltaRef = useRef(0);
   const movedRef = useRef(false);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const perView = width >= 1280 ? 4 : width >= 1024 ? 3 : width >= 640 ? 2 : 1;
-  const clones = Math.min(perView, items.length);
   const n = items.length;
+  // Compact card proportions on every screen: 2 columns on phones, 3 on
+  // tablets, 4 on laptops and 5 on very wide screens, with a hard cap so a
+  // card never grows beyond the lower homepage sections.
+  const perView = width >= 1536 ? 5 : width >= 1024 ? 4 : width >= 768 ? 3 : 2;
+  const maxSlideW = isDesktop ? 300 : 220;
+  const slideW = width > 0 ? Math.min(width / perView, maxSlideW) : 0;
+  const clones = Math.min(5, Math.max(1, n - 1));
   const canLoop = n > 1;
-  const slideW = width > 0 ? width / perView : 0;
 
   const track = canLoop
     ? [...items.slice(n - clones), ...items, ...items.slice(0, clones)]
@@ -97,7 +102,9 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (!canLoop) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     startXRef.current = event.clientX;
+    dragDeltaRef.current = 0;
     movedRef.current = false;
     setDragging(true);
     setPaused(true);
@@ -107,16 +114,19 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
   const onPointerMove = (event: React.PointerEvent) => {
     if (!dragging) return;
     const delta = event.clientX - startXRef.current;
+    dragDeltaRef.current = delta;
     if (Math.abs(delta) > 8) movedRef.current = true;
     setDragDelta(delta);
   };
 
   const endDrag = () => {
     if (!dragging) return;
-    const delta = dragDelta;
+    // Read the distance from the ref: state may be stale inside this handler.
+    const delta = dragDeltaRef.current;
+    dragDeltaRef.current = 0;
     setDragging(false);
     setDragDelta(0);
-    if (Math.abs(delta) > slideW * 0.18 && slideW > 0) {
+    if (Math.abs(delta) > slideW * 0.15 && slideW > 0) {
       setAnimate(true);
       setPos((prev) => prev + (delta < 0 ? 1 : -1));
     }
@@ -227,7 +237,7 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
             onPointerMove={onPointerMove}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
-            onPointerLeave={endDrag}
+            onDragStart={(event) => event.preventDefault()}
             onMouseEnter={() => isDesktop && setPaused(true)}
             onMouseLeave={() => {
               if (isDesktop) scheduleResume();
