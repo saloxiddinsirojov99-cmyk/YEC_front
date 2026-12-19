@@ -140,6 +140,9 @@ export function saveTokens(accessToken: string, refreshToken?: string) {
   authInitializing = false;
   if (!canUseStorage()) return;
   safeSet('yec_has_session', 'true');
+  // Persist the access token: without this a page refresh loses the session
+  // (the in-memory variable is re-created empty on every reload).
+  safeSet(ACCESS_KEY, accessToken);
   // Store refresh token in localStorage as fallback for cross-origin / incognito environments
   if (refreshToken) {
     safeSet(REFRESH_KEY, refreshToken);
@@ -161,6 +164,7 @@ export function saveAccessToken(accessToken: string) {
   authInitializing = false;
   if (!canUseStorage()) return;
   safeSet('yec_has_session', 'true');
+  safeSet(ACCESS_KEY, accessToken);
   try {
     const user = getUserFromToken();
     if (user?.role) {
@@ -219,7 +223,17 @@ export async function logout(allDevices = false) {
 }
 
 export function getToken(): string | null {
-  return inMemoryAccessToken;
+  if (inMemoryAccessToken) return inMemoryAccessToken;
+  // Rehydrate after a refresh: the in-memory value is empty on a new page
+  // load, but the token is persisted in storage.
+  if (canUseStorage()) {
+    const stored = safeGet(ACCESS_KEY);
+    if (stored) {
+      inMemoryAccessToken = stored;
+      return stored;
+    }
+  }
+  return null;
 }
 
 export function getRefreshToken(): string | null {
