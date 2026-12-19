@@ -630,3 +630,19 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Most-searched showcase: ivory showroom + textile pattern            */
+/* ------------------------------------------------------------------ */
+.most-searched-showcase {
+  background-color: #fcfaf5;
+  background-image:
+    radial-gradient(circle at 85% 0%, rgba(246, 196, 69, 0.12), transparent 42%),
+    radial-gradient(circle at 5% 100%, rgba(232, 139, 26, 0.08), transparent 46%);
+}
+
+.ms-pattern {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(176, 138, 74, 0.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(176, 138, 74, 0.03) 0 1px, transparent 1px 22px);
+}

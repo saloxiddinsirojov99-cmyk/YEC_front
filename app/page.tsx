@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -8,7 +8,8 @@ import NikeStyleSlider from '@/components/NikeStyleSlider';
 import MobileHomeView from '@/components/MobileHomeView';
 import BranchLocations from '@/components/BranchLocations';
 import MetrajShowcase from '@/components/MetrajShowcase';
-import { getCarpets, getCategories } from '@/services/carpet.service';
+import MostSearchedShowcase from '@/components/MostSearchedShowcase';
+import { getCarpets, getCategories, getMostSearched } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
 import { getPrimaryCarpetImage } from '@/utils/carpet-image';
@@ -139,7 +140,7 @@ export default function HomePage() {
             getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
             getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
             getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
-            getCarpets({ page: 1, limit: 8, sortBy: 'oldest', kind: 'carpet' }),
+            getMostSearched(),
             getCarpets({ page: 1, limit: 8, kind: 'roll' }),
           ]);
 
@@ -148,7 +149,7 @@ export default function HomePage() {
         const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
         const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
         const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
-        const mostSearched = mostSearchedRes.status === 'fulfilled' ? (mostSearchedRes.value.items ?? []) : [];
+        const mostSearched = mostSearchedRes.status === 'fulfilled' ? mostSearchedRes.value : [];
         const roll = rollRes.status === 'fulfilled' ? (rollRes.value.items ?? []) : [];
 
         setPopularCarpets(popular);
@@ -350,21 +351,7 @@ export default function HomePage() {
       </section>
 
       {/* 2.5. Eng ko'p qidirilgan gilamlar */}
-      <section className="relative overflow-hidden py-16 bg-[#fafbfc]">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-amber-50/20 to-transparent pointer-events-none" />
-        <SectionReveal animation="fade-up" className="section-shell relative z-10">
-          <SectionHeading className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.4em] text-amber-600">Ommabop tanlov</p>
-              <h2 className="text-premium font-serif text-3xl md:text-5xl">Eng ko'p qidirilgan gilamlar</h2>
-            </div>
-            <Link href="/carpets" className="group scale-in inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/60 px-6 py-2.5 text-sm font-bold text-amber-700 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1">
-              Barchasini ko'rish <span>-&gt;</span>
-            </Link>
-          </SectionHeading>
-          <CarpetList carpets={mostSearchedCarpets} loading={loading} emptyText="Qidirilgan gilamlar topilmadi." />
-        </SectionReveal>
-      </section>
+      <MostSearchedShowcase carpets={mostSearchedCarpets} loading={loading && mostSearchedCarpets.length === 0} variant="desktop" />
 
       {/* 3. Mashhur gilamlar */}
       <section className="relative overflow-hidden py-16">
@@ -534,7 +521,7 @@ export default function HomePage() {
                 </div>
                 
                 <Link href="/contact" className="group inline-flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-widest hover:underline">
-                  Xaritada ko&apos;rish <span className="transition-transform group-hover:translate-x-1">→</span>
+                  Xaritada ko&apos;rish <span className="transition-transform group-hover:translate-x-1">â†’</span>
                 </Link>
               </div>
             </article>

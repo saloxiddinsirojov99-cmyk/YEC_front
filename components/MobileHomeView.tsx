@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import BranchLocations from '@/components/BranchLocations';
 import MetrajShowcase from '@/components/MetrajShowcase';
+import MostSearchedShowcase from '@/components/MostSearchedShowcase';
 import CarpetList from '@/components/CarpetList';
 import type { Carpet, Category } from '@/types/carpet';
 import { getImageUrl } from '@/services/api';
@@ -169,17 +170,13 @@ export default function MobileHomeView({
         </div>
       </section>
 
-      {/* 4. Eng ko'p qidirilgan gilamlar (2-column grid) */}
+      {/* 4. Eng ko'p qidirilgan gilamlar - infinite auto slider */}
       {(loading || mostSearchedCarpets.length > 0) && (
-        <section>
-          <SectionHeader title="Eng ko'p qidirilgan" href="/carpets" />
-          <div className="px-3">
-            <CarpetList
-              carpets={mostSearchedCarpets.slice(0, 4)}
-              loading={loading && mostSearchedCarpets.length === 0}
-            />
-          </div>
-        </section>
+        <MostSearchedShowcase
+          carpets={mostSearchedCarpets}
+          loading={loading && mostSearchedCarpets.length === 0}
+          variant="mobile"
+        />
       )}
 
       {/* 5. Mashhur gilamlar (2-column grid) */}

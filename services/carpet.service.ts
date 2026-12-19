@@ -69,6 +69,16 @@ export async function getCarpets(query: CarpetQuery = {}, signal?: AbortSignal):
   }
 }
 
+/**
+ * Dedicated endpoint for the "Eng ko'p qidirilgan" showcase: the 10 oldest
+ * eligible carpets, sorted by createdAt ASC (selection rule stays server-side
+ * and is not exposed in the UI label).
+ */
+export async function getMostSearched(): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>('/carpets/most-searched');
+  return data.items ?? [];
+}
+
 export async function getCarpetById(id: string, signal?: AbortSignal): Promise<Carpet> {
   const { data } = await api.get<Carpet>(`/carpets/${id}`, { signal });
   return data;
