@@ -79,6 +79,16 @@ export async function getMostSearched(): Promise<Carpet[]> {
   return data.items ?? [];
 }
 
+/**
+ * Dedicated endpoint for the "Mashhur gilamlar" showcase: the 10 most liked
+ * ready-made carpets (likes DESC, latest like DESC), filled with random
+ * eligible carpets when fewer than 10 have likes.
+ */
+export async function getMostLiked(): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>('/carpets/most-liked');
+  return data.items ?? [];
+}
+
 export async function getCarpetById(id: string, signal?: AbortSignal): Promise<Carpet> {
   const { data } = await api.get<Carpet>(`/carpets/${id}`, { signal });
   return data;

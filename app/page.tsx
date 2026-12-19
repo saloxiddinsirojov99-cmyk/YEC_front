@@ -9,7 +9,7 @@ import MobileHomeView from '@/components/MobileHomeView';
 import BranchLocations from '@/components/BranchLocations';
 import MetrajShowcase from '@/components/MetrajShowcase';
 import MostSearchedShowcase from '@/components/MostSearchedShowcase';
-import { getCarpets, getCategories, getMostSearched } from '@/services/carpet.service';
+import { getCarpets, getCategories, getMostLiked, getMostSearched } from '@/services/carpet.service';
 import type { Carpet, Category } from '@/types/carpet';
 import { getErrorMessage, getImageUrl } from '@/services/api';
 import { getPrimaryCarpetImage } from '@/utils/carpet-image';
@@ -137,7 +137,7 @@ export default function HomePage() {
         // Phase 2 (Priority 3 & 4): Middle & bottom sections loaded progressively
         const [popularRes, prayerRes, ovalRes, mostSearchedRes, rollRes] =
           await Promise.allSettled([
-            getCarpets({ page: 1, limit: POPULAR_DESKTOP_LIMIT, sortBy: 'popular', kind: 'carpet' }),
+            getMostLiked(),
             getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
             getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
             getMostSearched(),
@@ -146,7 +146,7 @@ export default function HomePage() {
 
         if (cancelled) return;
 
-        const popular = popularRes.status === 'fulfilled' ? (popularRes.value.items ?? []) : [];
+        const popular = popularRes.status === 'fulfilled' ? popularRes.value : [];
         const prayer = prayerRes.status === 'fulfilled' ? (prayerRes.value.items ?? []) : [];
         const oval = ovalRes.status === 'fulfilled' ? (ovalRes.value.items ?? []) : [];
         const mostSearched = mostSearchedRes.status === 'fulfilled' ? mostSearchedRes.value : [];
@@ -354,26 +354,15 @@ export default function HomePage() {
       <MostSearchedShowcase carpets={mostSearchedCarpets} loading={loading && mostSearchedCarpets.length === 0} variant="desktop" />
 
       {/* 3. Mashhur gilamlar */}
-      <section className="relative overflow-hidden py-16">
-        <div className="absolute top-0 left-0 w-full h-full bg-[#0b1e3a] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
-        <SectionReveal animation="slide-right" className="section-shell relative z-10">
-          <div className="section-breathe relative overflow-hidden rounded-[2.75rem] border border-white/10 bg-white/5 p-8 shadow-2xl md:p-12 backdrop-blur-sm">
-            <SectionHeading className="relative z-10 mb-10 flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.4em] text-blue-300">Top sotuvlar</p>
-                <h2 className="font-serif text-3xl md:text-5xl text-white">Mashhur gilamlar</h2>
-              </div>
-              <Link href="/mashhur-gilamlar" className="group scale-in inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-2.5 text-sm font-bold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1">
-                Barchasini ko'rish <span className="text-blue-300">-&gt;</span>
-              </Link>
-            </SectionHeading>
-            <div className="relative z-10">
-              <CarpetList carpets={popularDisplay} loading={loading} emptyText="Mashhur gilamlar hali yo'q." />
-            </div>
-          </div>
-        </SectionReveal>
-      </section>
+      <MostSearchedShowcase
+        carpets={popularCarpets}
+        loading={loading && popularCarpets.length === 0}
+        variant="desktop"
+        theme="popular"
+        title="Mashhur gilamlar"
+        eyebrow="Eng ko'p yoqtirilgan"
+        subtitle="Mijozlarimiz eng ko'p yoqtirgan tayyor gilamlar."
+      />
 
 
 

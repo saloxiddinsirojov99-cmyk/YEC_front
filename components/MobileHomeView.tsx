@@ -179,17 +179,17 @@ export default function MobileHomeView({
         />
       )}
 
-      {/* 5. Mashhur gilamlar (2-column grid) */}
+      {/* 5. Mashhur gilamlar - most liked infinite slider */}
       {(loading || popularCarpets.length > 0) && (
-        <section>
-          <SectionHeader title="Mashhur gilamlar" href="/mashhur-gilamlar" />
-          <div className="px-3">
-            <CarpetList
-              carpets={popularCarpets.slice(0, 4)}
-              loading={loading && popularCarpets.length === 0}
-            />
-          </div>
-        </section>
+        <MostSearchedShowcase
+          carpets={popularCarpets}
+          loading={loading && popularCarpets.length === 0}
+          variant="mobile"
+          theme="popular"
+          title="Mashhur gilamlar"
+          eyebrow="Eng ko'p yoqtirilgan"
+          subtitle="Mijozlarimiz eng ko'p yoqtirgan tayyor gilamlar."
+        />
       )}
 
       {/* 6. Joynamozlar (2-column grid) */}

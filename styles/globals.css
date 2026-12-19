@@ -646,3 +646,18 @@
     repeating-linear-gradient(45deg, rgba(176, 138, 74, 0.04) 0 1px, transparent 1px 22px),
     repeating-linear-gradient(-45deg, rgba(176, 138, 74, 0.03) 0 1px, transparent 1px 22px);
 }
+
+/* Most-liked showcase: distinct warm-gold identity with heart ornaments */
+.most-liked-showcase {
+  background-color: #fdf9f2;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(246, 196, 69, 0.16), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(232, 139, 26, 0.1), transparent 50%);
+}
+
+.ml-pattern {
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(176, 138, 74, 0.07) 1.5px, transparent 1.6px),
+    repeating-linear-gradient(135deg, rgba(176, 138, 74, 0.03) 0 1px, transparent 1px 24px);
+  background-size: 24px 24px, auto;
+}

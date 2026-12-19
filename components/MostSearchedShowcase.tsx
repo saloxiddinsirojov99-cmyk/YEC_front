@@ -10,13 +10,27 @@ type Props = {
   carpets: Carpet[];
   loading?: boolean;
   variant?: 'mobile' | 'desktop';
+  title?: string;
+  eyebrow?: string;
+  subtitle?: string;
+  theme?: 'searched' | 'popular';
 };
 
 const AUTO_MS = 3000;
 const RESUME_MS = 4500;
 
-export default function MostSearchedShowcase({ carpets, loading = false, variant = 'mobile' }: Props) {
+export default function MostSearchedShowcase({
+  carpets,
+  loading = false,
+  variant = 'mobile',
+  title = "Eng ko'p qidirilgan",
+  eyebrow = 'YEC tanlovi',
+  subtitle = "Mijozlarimiz eng ko'p tanlayotgan premium gilamlar.",
+  theme = 'searched',
+}: Props) {
   const isDesktop = variant === 'desktop';
+  const shellClass = theme === 'popular' ? 'most-liked-showcase' : 'most-searched-showcase';
+  const patternClass = theme === 'popular' ? 'ml-pattern' : 'ms-pattern';
   const items = carpets.slice(0, 10);
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -145,13 +159,13 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
     <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-xl">
         <p className="inline-flex items-center gap-2 rounded-full border border-[#e3b04b]/40 bg-white/70 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.3em] text-[#a8750a] backdrop-blur-sm">
-          <Sparkles size={12} /> YEC tanlovi
+          <Sparkles size={12} /> {eyebrow}
         </p>
         <h2 className="mt-4 font-serif text-4xl leading-tight text-[#2a2419] lg:text-5xl">
-          Eng ko&apos;q qidirilgan
+          {title}
         </h2>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#7c6b4d] lg:text-base">
-          Mijozlarimiz eng ko&apos;p tanlayotgan premium gilamlar.
+          {subtitle}
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -184,10 +198,10 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
     <div className="mb-3 flex items-end justify-between gap-3 px-3">
       <div className="min-w-0">
         <p className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#a8750a]">
-          <Sparkles size={10} /> YEC tanlovi
+          <Sparkles size={10} /> {eyebrow}
         </p>
         <h2 className="mt-0.5 font-serif text-lg font-bold leading-tight text-[#2a2419]">
-          Eng ko&apos;q qidirilgan
+          {title}
         </h2>
       </div>
       <Link
@@ -201,14 +215,14 @@ export default function MostSearchedShowcase({ carpets, loading = false, variant
 
   return (
     <section
-      className={`most-searched-showcase relative overflow-hidden ${
+      className={`${shellClass} relative overflow-hidden ${
         isDesktop ? 'border-y border-[#efe3cd] py-16 lg:py-20' : 'py-5'
       }`}
     >
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
         <div className="absolute -left-10 top-0 h-40 w-40 rounded-full bg-[#f6c445]/10 blur-3xl" />
         <div className="absolute bottom-0 right-0 h-48 w-48 rounded-full bg-[#e88b1a]/[0.07] blur-3xl" />
-        <div className="ms-pattern absolute inset-0" />
+        <div className={`${patternClass} absolute inset-0`} />
       </div>
 
       <div className={`relative z-10 ${isDesktop ? 'section-shell' : ''}`}>
