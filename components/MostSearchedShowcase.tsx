@@ -156,7 +156,11 @@ export default function MostSearchedShowcase({
     movedRef.current = false;
     setDragging(true);
     setPaused(true);
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is an optimisation; dragging still works without it.
+    }
   };
 
   const onPointerMove = (event: React.PointerEvent) => {
