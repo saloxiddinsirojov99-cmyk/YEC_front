@@ -829,7 +829,13 @@ export default function CarpetDetailPage() {
             <img
               src={zoomImage}
               alt={carpet.name}
-              className="block h-auto max-h-[52vh] w-auto max-w-full object-contain transition-opacity duration-300 sm:max-h-[60vh]"
+              className={
+                isRoll
+                  ? // Metraj rolls use their own stage: long fabric photos are
+                    // tall, so they get a compact, fully centred frame.
+                    'block h-auto max-h-[42vh] w-auto max-w-full object-contain object-center transition-opacity duration-300 sm:max-h-[52vh]'
+                  : 'block h-auto max-h-[52vh] w-auto max-w-full object-contain transition-opacity duration-300 sm:max-h-[60vh]'
+              }
               {...({ fetchPriority: 'high' } as any)}
             />
             {discountPercent > 0 && (
