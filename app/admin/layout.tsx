@@ -51,11 +51,26 @@ export default function AdminLayout({
 
     checkAuth();
 
+    // Fail-safe: never leave the admin area on an endless spinner. If the
+    // auth initialization does not resolve in time, decide from the token
+    // that is actually available.
+    const failSafe = window.setTimeout(() => {
+      const user = getUserFromToken();
+      if (user) {
+        setAuthorized(true);
+        setLoading(false);
+      } else {
+        setLoading(false);
+        router.replace('/profile');
+      }
+    }, 6000);
+
     if (typeof window !== 'undefined') {
       window.addEventListener('yec-auth-changed', checkAuth);
     }
 
     return () => {
+      window.clearTimeout(failSafe);
       if (typeof window !== 'undefined') {
         window.removeEventListener('yec-auth-changed', checkAuth);
       }

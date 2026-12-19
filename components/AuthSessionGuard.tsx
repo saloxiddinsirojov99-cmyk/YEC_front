@@ -9,6 +9,7 @@ import {
   getLastActive,
   getToken,
   getTokenExpiryMs,
+  isAuthInitializing,
   saveAccessToken,
   setAuthInitializing,
   setLastActive,
@@ -110,7 +111,14 @@ export default function AuthSessionGuard() {
       }
 
       const now = Date.now();
-      
+
+      // A token was rehydrated from storage: the session is ready. Without
+      // this the "initializing" flag stays true forever after a refresh and
+      // route guards (admin layout) show an endless spinner.
+      if (isAuthInitializing()) {
+        setAuthInitializing(false);
+      }
+
       // 1. Check Idle time
       const lastActive = getLastActive();
       if (now - lastActive > IDLE_LIMIT_MS) {
