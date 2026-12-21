@@ -17,6 +17,7 @@ import type { Carpet } from '@/types/carpet';
 import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
 import { getImageUrl } from '@/services/api';
 import RollTermsModal from '@/components/RollTermsModal';
+import ProductBenefits from '@/components/ProductBenefits';
 import ProductDetailsModal from '@/components/ProductDetailsModal';
 import { Heart, Star, ShoppingBag, ArrowLeftRight, ShieldCheck, Truck, ChevronRight, ChevronDown } from 'lucide-react';
 
@@ -693,11 +694,11 @@ export default function CarpetDetailPage() {
         <span className="text-ink/80 truncate font-semibold">{carpet.name}</span>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2 items-start">
+      <div className="grid gap-8 lg:grid-cols-2 items-start lg:gap-12">
         {/* Left Side: Images & Gallery Thumbnail */}
         <div className="min-w-0 space-y-4">
           <div
-            className="group relative mx-auto flex w-fit max-w-full min-w-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-3xl border border-sand bg-white p-3 shadow-soft sm:p-6"
+            className="group relative mx-auto flex w-full min-w-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-2xl border border-sand bg-white p-3 shadow-soft sm:p-6"
             onClick={openZoom}
             onMouseEnter={() => !isTouch && setIsHovering(true)}
             onMouseLeave={() => !isTouch && setIsHovering(false)}
@@ -858,6 +859,10 @@ export default function CarpetDetailPage() {
               )}
             </div>
           )}
+        </div>
+
+        <div className="hidden w-full lg:block">
+          <ProductBenefits />
         </div>
 
         {/* Right Side: Product Details & Options */}
@@ -1237,8 +1242,11 @@ export default function CarpetDetailPage() {
             </div>
           )}
 
-          {/* Delivery & Benefits Section (Uzum Market Style) */}
-          <div className="rounded-3xl bg-sand/15 p-4 border border-sand/40 space-y-3 text-xs text-ink/70">
+          {/* Delivery & Benefits Section - compact card (mobile/tablet) */}
+          <div className="lg:hidden">
+            <ProductBenefits />
+          </div>
+          <div className="hidden">
             <div className="flex items-start gap-2.5">
               <Truck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div>
