@@ -859,10 +859,9 @@ export default function CarpetDetailPage() {
               )}
             </div>
           )}
-        </div>
-
         <div className="hidden w-full lg:block">
           <ProductBenefits />
+        </div>
         </div>
 
         {/* Right Side: Product Details & Options */}
