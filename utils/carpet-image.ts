@@ -121,6 +121,15 @@ const isOptimizableSource = (url: string): boolean => {
 export type OptimizedFormat = 'auto' | 'webp' | 'avif' | 'jpeg';
 
 /**
+ * Measured on production: the backend media optimizer takes 17-120 s on a
+ * cold cache (AVIF encoding of the original), while the 426 KB R2 original
+ * arrives in ~1.2 s and is cached immutably. Until the variants are
+ * pre-generated, optimizing on demand makes images drastically slower, so the
+ * original file is served instead. Flip to true once variants are pre-built.
+ */
+const IMAGE_OPTIMIZER_ENABLED = false;
+
+/**
  * Builds a URL for the backend media optimizer. Falls back to the original
  * URL whenever optimization is not possible, so callers never render a broken
  * image because of this helper.
@@ -131,6 +140,7 @@ export function getOptimizedImageUrl(
   format: OptimizedFormat = 'auto',
 ): string | null {
   if (!url) return null;
+  if (!IMAGE_OPTIMIZER_ENABLED) return url;
   const trimmed = url.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('data:') || /\.svg(\?.*)?$/i.test(trimmed)) {
@@ -157,6 +167,7 @@ export function getOptimizedSrcSet(
   format: OptimizedFormat = 'auto',
 ): string | undefined {
   if (!url) return undefined;
+  if (!IMAGE_OPTIMIZER_ENABLED) return undefined;
   const entries = widths
     .map((width) => {
       const optimized = getOptimizedImageUrl(url, width, format);
