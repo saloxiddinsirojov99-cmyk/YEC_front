@@ -518,7 +518,11 @@ export default function HomePage() {
         </div>
       </SectionReveal>
 
-      <SectionReveal animation="rise" duration={0.8} className="section-shell pb-10">
+      <SectionReveal
+        animation="rise"
+        duration={0.8}
+        className="mx-auto max-w-[1600px] px-4 pb-10 sm:px-6 md:px-12 lg:px-16"
+      >
         <BranchLocations variant="desktop" />
       </SectionReveal>
 
