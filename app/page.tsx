@@ -110,9 +110,9 @@ export default function HomePage() {
 
         // Phase 1 (Priority 1 & 2): Critical Hero + Above-the-fold first 8 carpets + Categories
         const [latestRes, heroRes, categoriesRes] = await Promise.allSettled([
-          getCarpets({ page: 1, limit: 8, kind: 'carpet' }),
-          getCarpets({ page: 1, limit: 12, search: '[HERO]', showAll: true }),
-          getCategories(),
+          getCarpets({ page: 1, limit: 8, kind: 'carpet' }, undefined, true),
+          getCarpets({ page: 1, limit: 12, search: '[HERO]', showAll: true }, undefined, true),
+          getCategories(true),
         ]);
 
         if (cancelled) return;
@@ -137,11 +137,11 @@ export default function HomePage() {
         // Phase 2 (Priority 3 & 4): Middle & bottom sections loaded progressively
         const [popularRes, prayerRes, ovalRes, mostSearchedRes, rollRes] =
           await Promise.allSettled([
-            getMostLiked(),
-            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }),
-            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }),
-            getMostSearched(),
-            getCarpets({ page: 1, limit: 8, kind: 'roll' }),
+            getMostLiked(true),
+            getCarpets({ page: 1, limit: PRAYER_MAT_PREVIEW_LIMIT, kind: 'prayer' }, undefined, true),
+            getCarpets({ page: 1, limit: OVAL_CARPET_PREVIEW_LIMIT, kind: 'oval' }, undefined, true),
+            getMostSearched(true),
+            getCarpets({ page: 1, limit: 8, kind: 'roll' }, undefined, true),
           ]);
 
         if (cancelled) return;
@@ -168,7 +168,7 @@ export default function HomePage() {
         const missing = previewTargets.filter((category) => !previewMap[category.id]);
         if (missing.length > 0) {
           const missingRes = await Promise.allSettled(
-            missing.map((category) => getCarpets({ page: 1, limit: 4, categoryId: category.id })),
+            missing.map((category) => getCarpets({ page: 1, limit: 4, categoryId: category.id }, undefined, true)),
           );
           if (cancelled) return;
 

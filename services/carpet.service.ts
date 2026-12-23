@@ -61,10 +61,10 @@ const setCachedCategories = (data: Category[]) => {
   };
 };
 
-export async function getCarpets(query: CarpetQuery = {}, signal?: AbortSignal): Promise<CarpetListResponse> {
+export async function getCarpets(query: CarpetQuery = {}, signal?: AbortSignal, skipToast = false): Promise<CarpetListResponse> {
   const cacheKey = getCacheKey(query);
   try {
-    const { data } = await api.get<CarpetListResponse>('/carpets', { params: query, signal });
+    const { data } = await api.get<CarpetListResponse>('/carpets', { params: query, signal, skipToast });
     const normalized = normalizeListResponse(data);
     setCachedCarpets(cacheKey, normalized);
     return normalized;
@@ -80,8 +80,8 @@ export async function getCarpets(query: CarpetQuery = {}, signal?: AbortSignal):
  * eligible carpets, sorted by createdAt ASC (selection rule stays server-side
  * and is not exposed in the UI label).
  */
-export async function getMostSearched(): Promise<Carpet[]> {
-  const { data } = await api.get<CarpetListResponse>('/carpets/most-searched');
+export async function getMostSearched(skipToast = false): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>('/carpets/most-searched', { skipToast });
   return data.items ?? [];
 }
 
@@ -90,8 +90,8 @@ export async function getMostSearched(): Promise<Carpet[]> {
  * ready-made carpets (likes DESC, latest like DESC), filled with random
  * eligible carpets when fewer than 10 have likes.
  */
-export async function getMostLiked(): Promise<Carpet[]> {
-  const { data } = await api.get<CarpetListResponse>('/carpets/most-liked');
+export async function getMostLiked(skipToast = false): Promise<Carpet[]> {
+  const { data } = await api.get<CarpetListResponse>('/carpets/most-liked', { skipToast });
   return data.items ?? [];
 }
 
@@ -148,9 +148,9 @@ export async function getDiscoverRecommendations(
   return data.items ?? [];
 }
 
-export async function getCategories(): Promise<Category[]> {
+export async function getCategories(skipToast = false): Promise<Category[]> {
   try {
-    const { data } = await api.get<Category[]>('/categories');
+    const { data } = await api.get<Category[]>('/categories', { skipToast });
     const normalized = data ?? [];
     setCachedCategories(normalized);
     return normalized;
