@@ -66,7 +66,11 @@ export const formatRollSize = formatMeterageDimension;
 export const formatCarpetSize = (
   value: string | number | null | undefined,
   isRoll = false,
-): string => (isRoll ? formatRollSize(value) : formatDimension(value));
+): string => {
+  const formatted = isRoll ? formatRollSize(value) : formatDimension(value);
+  // Keep non-numeric labels such as "ROLL" visible.
+  return formatted || (value === null || value === undefined ? '' : String(value).trim());
+};
 
 export const parseAreaFromSize = (size: string): number | null => {
   if (!size) return null;

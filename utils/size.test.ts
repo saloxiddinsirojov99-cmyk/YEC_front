@@ -27,4 +27,5 @@ test('formatRollSize / formatMeterageDimension keeps roll representation', () =>
 test('formatCarpetSize dispatches by product type', () => {
   assert.equal(formatCarpetSize('250x600', false), '2.5x6');
   assert.equal(formatCarpetSize(80, true), '80 sm');
+  assert.equal(formatCarpetSize('ROLL', true), 'ROLL');
 });
