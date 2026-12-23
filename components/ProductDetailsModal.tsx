@@ -8,6 +8,7 @@ import type { Carpet } from '@/types/carpet';
 import { formatDateOnly } from '@/services/api';
 import { getUserFromToken } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
+import { formatDimension } from '@/utils/size';
 
 type ProductDetailsModalProps = {
   isOpen: boolean;
@@ -258,7 +259,7 @@ export default function ProductDetailsModal({
             ) : (
               <div className="flex justify-between text-xs sm:text-sm text-ink/75 font-semibold">
                 <span className="text-ink/50 font-medium">Gilam o&apos;lchami:</span>
-                <span className="text-ink font-bold">{carpet.size} sm</span>
+                <span className="text-ink font-bold">{formatDimension(carpet.size)}</span>
               </div>
             )}
           </AccordionSection>

@@ -11,7 +11,7 @@ import ProductRecommendations from '@/components/product/ProductRecommendations'
 import { getCarpetById, getCarpets } from '@/services/carpet.service';
 import { addToCart, getCartItems } from '@/services/cart.service';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
-import { getPricePerM2 } from '@/utils/size';
+import { formatDimension, getPricePerM2 } from '@/utils/size';
 import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
 import type { Carpet } from '@/types/carpet';
 import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
@@ -20,22 +20,6 @@ import RollTermsModal from '@/components/RollTermsModal';
 import ProductBenefits from '@/components/ProductBenefits';
 import ProductDetailsModal from '@/components/ProductDetailsModal';
 import { Heart, Star, ShoppingBag, ArrowLeftRight, ShieldCheck, Truck, ChevronRight, ChevronDown } from 'lucide-react';
-
-const formatDisplaySize = (sizeStr: string): string => {
-  if (!sizeStr) return '';
-  const clean = sizeStr.toLowerCase().replace(/sm/g, '').replace(/cm/g, '').replace(/см/g, '').replace(/\s+/g, '');
-  const parts = clean.split('x');
-  if (parts.length === 2) {
-    const w = parseFloat(parts[0]);
-    const l = parseFloat(parts[1]);
-    if (w > 10 && l > 10) {
-      const wM = w / 100;
-      const lM = l / 100;
-      return `${wM}x${lM}`;
-    }
-  }
-  return sizeStr;
-};
 
 const placeholder =
   'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=1200&q=80';
@@ -968,7 +952,7 @@ export default function CarpetDetailPage() {
                     Gilam o&apos;lchami
                   </span>
                   <span className="text-xl font-black tracking-tight text-ink">
-                    {formatDisplaySize(resolvedSize)}
+                    {formatDimension(resolvedSize)}
                   </span>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api, formatPrice, getErrorMessage } from '@/services/api';
 import type { Carpet, CarpetListResponse } from '@/types/carpet';
+import { formatCarpetSize } from '@/utils/size';
 
 export default function AdminRestockCarpetsPage() {
   const [items, setItems] = useState<Carpet[]>([]);
@@ -145,7 +146,9 @@ export default function AdminRestockCarpetsPage() {
                 <div>
                   <p className="text-lg font-bold text-ink">{carpet.name}</p>
                   <p className="mt-1 text-sm text-ink/65">
-                    <span className="rounded bg-sand px-1.5 py-0.5 font-mono">{carpet.size}</span>
+                    <span className="rounded bg-sand px-1.5 py-0.5 font-mono">
+                      {formatCarpetSize(carpet.size, carpet.type === 'ROLL' || carpet.type === 'RETURN_ROLL')}
+                    </span>
                     <span className="mx-2 text-primary">|</span>
                     <span className="font-semibold text-primary">{formatPrice(carpet.price)}</span>
                     {carpet.category?.name ? (

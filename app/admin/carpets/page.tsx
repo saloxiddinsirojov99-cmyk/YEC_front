@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { api, formatPrice, formatDateOnly, getErrorMessage } from '@/services/api';
 import type { CarpetListResponse } from '@/types/carpet';
 import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
+import { formatCarpetSize } from '@/utils/size';
 import * as XLSX from 'xlsx';
 import Portal from '@/components/Portal';
 
@@ -543,9 +544,12 @@ export default function AdminCarpetsPage() {
                       </p>
                       <p className="mt-1 text-sm text-ink/65">
                         <span className="rounded bg-sand px-1.5 py-0.5 font-mono">
-                          {carpet.widthMm && carpet.lengthMm 
-                            ? `${carpet.widthMm / 10}x${carpet.lengthMm / 10} sm` 
-                            : carpet.size}
+                          {formatCarpetSize(
+                            carpet.widthMm && carpet.lengthMm
+                              ? `${carpet.widthMm / 10}x${carpet.lengthMm / 10}`
+                              : carpet.size,
+                            carpet.type === 'ROLL' || carpet.type === 'RETURN_ROLL',
+                          )}
                         </span>
                         <span className="mx-2 text-primary">|</span>
                         {discountPercent > 0 ? (

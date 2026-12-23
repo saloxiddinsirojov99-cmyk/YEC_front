@@ -1,3 +1,73 @@
+/**
+ * Single source of truth for how carpet sizes are displayed across YEC Market.
+ *
+ * `formatDimension`  -> READY carpets, ALWAYS in metres: "2.5x6", "2x3", "6".
+ * `formatMeterageDimension` -> METRAJ (roll) dimensions in cm/m: "80 sm", "4 m".
+ * `formatRollSize`   -> alias kept for roll width call sites.
+ *
+ * Decimal separator may be "." or ","; unit suffixes (sm/cm/m/m) are ignored.
+ */
+
+const trimNumber = (value: number): string => {
+  if (!Number.isFinite(value)) return '';
+  // Round to 2 decimals and drop trailing zeros: 2.50 -> "2.5", 6.00 -> "6".
+  return String(Number(value.toFixed(2)));
+};
+
+const extractNumbers = (value: string | number | null | undefined): number[] => {
+  if (value === null || value === undefined) return [];
+  const raw = String(value).replace(/,/g, '.');
+  const matches = raw.match(/\d+(?:\.\d+)?/g);
+  if (!matches) return [];
+  return matches
+    .map((part) => Number(part))
+    .filter((n) => Number.isFinite(n) && n > 0);
+};
+
+/**
+ * READY carpet size -> canonical metre string.
+ *
+ * Rule: a dimension >= 50 is centimetres (divide by 100); a dimension < 50 is
+ * already metres. Trailing zeros are trimmed.
+ *   250x600 -> "2.5x6"; "2.50" -> "2.5"; "6.00" -> "6";
+ *   "200 SM X 300 SM" -> "2x3"; "2,5x3,5" -> "2.5x3.5".
+ */
+export const formatDimension = (value: string | number | null | undefined): string => {
+  if (value === null || value === undefined) return '';
+  const numbers = extractNumbers(value);
+  if (numbers.length === 0) return String(value).trim();
+  return numbers
+    .map((n) => trimNumber(n >= 50 ? n / 100 : n))
+    .join('x');
+};
+
+/**
+ * METRAJ (roll) dimension -> human readable cm/m string. Input is centimetres.
+ *
+ * Rule (documented, consistent):
+ *  - value >= 500 cm (above 5 m) -> metres: 600 -> "6 m"
+ *  - exact whole metres (multiple of 100) -> metres: 400 -> "4 m"
+ *  - otherwise (roll width) -> centimetres: 80 -> "80 sm", 120 -> "120 sm"
+ */
+export const formatMeterageDimension = (value: string | number | null | undefined): string => {
+  const [n] = extractNumbers(value);
+  if (n === undefined) return '';
+  if (n >= 500 || n % 100 === 0) return `${trimNumber(n / 100)} m`;
+  return `${trimNumber(n)} sm`;
+};
+
+/** Alias for roll width displays - same documented rules as metraj dimensions. */
+export const formatRollSize = formatMeterageDimension;
+
+/**
+ * Convenience dispatcher: rolls keep the metraj representation while ready
+ * carpets always render in metres.
+ */
+export const formatCarpetSize = (
+  value: string | number | null | undefined,
+  isRoll = false,
+): string => (isRoll ? formatRollSize(value) : formatDimension(value));
+
 export const parseAreaFromSize = (size: string): number | null => {
   if (!size) return null;
 

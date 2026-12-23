@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Carpet } from '@/types/carpet';
 import { api, formatPrice } from '@/services/api';
 import { ShoppingCart, Trash2 } from 'lucide-react';
-import { getPricePerM2 } from '@/utils/size';
+import { formatCarpetSize, getPricePerM2 } from '@/utils/size';
 import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
 import {
   addToCart,
@@ -62,6 +62,8 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   const rawSize = carpet.size || (carpet as any).inventoryItems?.[0]?.size;
   // Rolls store "ROLL" in `size`; never show that as a dimension badge.
   const resolvedSize = rawSize && /\d/.test(rawSize) ? rawSize : undefined;
+  // One shared formatting standard: metres for READY, cm/m for METRAJ rolls.
+  const displaySize = resolvedSize ? formatCarpetSize(resolvedSize, isRoll) : undefined;
   const pricePerM2 = !isRoll && !isPrayer && resolvedSize ? getPricePerM2(discountedPrice, resolvedSize) : null;
   // Rolls carry their remaining stock in `rollInventories`, ready carpets in
   // `inventoryItems`. Unknown stock is treated as available so a product is
@@ -406,13 +408,13 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
             {carpet.name}
           </h3>
         </div>
-        {resolvedSize ? (
+        {displaySize ? (
           <div className="mt-1.5 sm:mb-4 sm:mt-0">
             <div className="inline-flex max-w-full items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-[10px] font-semibold text-primary shadow-sm sm:gap-1.5 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs sm:font-bold sm:uppercase sm:tracking-widest">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 sm:h-[14px] sm:w-[14px]">
                 <path d="M4 9h16M4 15h16M2 4h20v16H2z"/>
               </svg>
-              <span className="truncate">{resolvedSize}</span>
+              <span className="truncate">{displaySize}</span>
             </div>
           </div>
         ) : null}

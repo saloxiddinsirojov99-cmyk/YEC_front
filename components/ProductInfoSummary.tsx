@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/services/api';
+import { formatDimension } from '@/utils/size';
 
 type ProductInfoSummaryProps = {
   size: string;
@@ -108,7 +109,7 @@ export default function ProductInfoSummary({
           ) : (
             <div className="flex flex-col gap-0.5">
               <span className="text-[11px] text-ink/40 font-bold uppercase">Tayyor gilam:</span>
-              <span className="text-base text-slate-800 font-bold">{size} sm</span>
+              <span className="text-base text-slate-800 font-bold">{formatDimension(size)}</span>
             </div>
           )}
         </div>
