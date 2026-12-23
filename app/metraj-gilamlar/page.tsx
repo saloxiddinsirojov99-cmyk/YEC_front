@@ -7,6 +7,7 @@ import Pagination from '@/components/Pagination';
 import { getCarpets } from '@/services/carpet.service';
 import { getErrorMessage, getImageUrl } from '@/services/api';
 import { getPrimaryCarpetImage } from '@/utils/carpet-image';
+import UniversalImage from '@/components/ui/UniversalImage';
 import type { Carpet } from '@/types/carpet';
 import { SectionReveal } from '@/components/ui/animation-wrapper';
 
@@ -162,13 +163,15 @@ export default function MetrajGilamlarPage() {
                   href={`/carpets/${carpet.slug || carpet.id}`}
                   className="group relative block overflow-hidden rounded-2xl bg-white border border-orange-200/50 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:border-orange-300"
                 >
-                  <div className="aspect-[3/4] overflow-hidden">
-                    <img
-                      src={getPrimaryCarpetImage(carpet).primary}
-                      alt={carpet.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                  </div>
+                  <UniversalImage
+                    src={getPrimaryCarpetImage(carpet).primary}
+                    alt={carpet.name}
+                    mode="frame"
+                    aspectRatio="3 / 4"
+                    fallbackSrc={getPrimaryCarpetImage(carpet).fallback}
+                    className="bg-[#faf7f1]"
+                    imgClassName="transition-transform duration-700 group-hover:scale-110"
+                  />
 
                   {/* ROLL badge */}
                   <div className="absolute top-2 right-2">

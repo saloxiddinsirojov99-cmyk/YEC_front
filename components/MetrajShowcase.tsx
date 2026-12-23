@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { ArrowRight, Heart, Ruler } from 'lucide-react';
 import type { Carpet } from '@/types/carpet';
 import { formatPrice } from '@/services/api';
-import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
+import { getPrimaryCarpetImage, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
+import UniversalImage from '@/components/ui/UniversalImage';
 import { getToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { likeCarpet } from '@/services/like.service';
@@ -78,7 +79,7 @@ function Scissors({ className = '' }: { className?: string }) {
 function MetrajCard({ carpet, large = false }: { carpet: Carpet; large?: boolean }) {
   const router = useRouter();
   const imageCandidate = getPrimaryCarpetImage(carpet);
-  const [imageSrc, setImageSrc] = useState(imageCandidate.primary);
+  const [imageSrc] = useState(imageCandidate.primary);
   const [isLiked, setIsLiked] = useState(!!carpet.isLiked);
   const [likeCount, setLikeCount] = useState(
     typeof carpet.likes === 'number' ? carpet.likes : 0,
@@ -123,34 +124,19 @@ function MetrajCard({ carpet, large = false }: { carpet: Carpet; large?: boolean
     >
       <Link
         href={detailHref}
-        className="relative block aspect-[4/5] overflow-hidden bg-[#faf7f1]"
+        className="relative block overflow-hidden bg-[#faf7f1]"
         aria-label={carpet.name}
       >
-        <img
+        <UniversalImage
           src={getOptimizedImageUrl(imageSrc, 480) ?? imageSrc}
           srcSet={getOptimizedSrcSet(imageSrc, [240, 360, 480, 640])}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
           alt={carpet.name}
-          width={400}
-          height={500}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onError={(event) => {
-            const img = event.currentTarget;
-            if (img.dataset.fallbackApplied !== '1') {
-              img.dataset.fallbackApplied = '1';
-              img.removeAttribute('srcset');
-              img.src = imageSrc;
-              return;
-            }
-            if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
-              setImageSrc(imageCandidate.fallback);
-              return;
-            }
-            if (imageSrc !== FALLBACK_CARPET_IMAGE) setImageSrc(FALLBACK_CARPET_IMAGE);
-          }}
-          className="h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:p-3"
+          mode="frame"
+          aspectRatio="2 / 3"
+          fallbackSrc={imageCandidate.fallback}
+          className="bg-[#faf7f1]"
+          imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
 
         <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#7a5203]/85 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wider text-amber-50 backdrop-blur-sm sm:left-3 sm:top-3 sm:text-[9px]">

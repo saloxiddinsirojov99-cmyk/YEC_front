@@ -8,7 +8,8 @@ import { addToCart, getCartItems } from '@/services/cart.service';
 import { getToken, isAuthInitializing } from '@/services/auth.service';
 import { canUseStorage, safeGet } from '@/utils/safeStorage';
 import { isCarpetLiked, likeCarpet } from '@/services/like.service';
-import { FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet, getPrimaryCarpetImage } from '@/utils/carpet-image';
+import { getOptimizedImageUrl, getOptimizedSrcSet, getPrimaryCarpetImage } from '@/utils/carpet-image';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 type Props = {
   carpet: Carpet & { likes?: number };
@@ -119,32 +120,18 @@ export default function RecommendedCarpetCard({ carpet }: Props) {
         e.currentTarget.style.borderColor = 'rgba(241, 245, 249, 1)'; // slate-100
       }}
     >
-      {/* Image container: Height 360px, object-fit cover */}
-      <div className="relative w-full rounded-2xl overflow-hidden mb-5" style={{ height: '360px' }}>
-        <img
+      {/* Image container: follows the image's natural aspect ratio (no letterbox gaps) */}
+      <div className="relative w-full rounded-2xl overflow-hidden mb-5">
+        <UniversalImage
           src={displaySrc}
           srcSet={useOptimized ? optimizedSrcSet : undefined}
           sizes="(max-width: 640px) 90vw, 320px"
           alt={carpet.name}
-          width={320}
-          height={360}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onError={() => {
-            if (useOptimized && optimizedSrc && optimizedSrc !== imageCandidate.primary) {
-              setUseOptimized(false);
-              return;
-            }
-            if (imageCandidate.fallback && imageSrc !== imageCandidate.fallback) {
-              setImageSrc(imageCandidate.fallback);
-              return;
-            }
-            if (imageSrc !== FALLBACK_CARPET_IMAGE) {
-              setImageSrc(FALLBACK_CARPET_IMAGE);
-            }
-          }}
-          className="h-full w-full bg-[#f7f6f3] object-contain transition-transform duration-700 group-hover:scale-105"
+          mode="frame"
+          aspectRatio="2 / 3"
+          fallbackSrc={imageCandidate.fallback}
+          className="bg-[#f7f6f3]"
+          imgClassName="transition-transform duration-700 group-hover:scale-105"
         />
         {/* Shadow Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none" />
