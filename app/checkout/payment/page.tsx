@@ -25,6 +25,7 @@ import {
   loadCheckoutPaymentDraft,
   type CheckoutPaymentDraft,
 } from '@/utils/checkout-payment';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 type PaymentMethodKey = 'GOOGLE_PAY' | 'CLICK' | 'PAYME' | 'CASH';
 
@@ -503,10 +504,13 @@ export default function CheckoutPaymentPage() {
               {draft.items.map((item) => (
                 <div key={item.carpetId} className="flex items-center gap-3">
                   <div className="h-12 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                    <img
+                    <UniversalImage
                       src={(item.image && getImageUrl(item.image)) || '/logo.png'}
                       alt={item.name}
-                      className="h-full w-full object-contain"
+                      mode="frame"
+                      fit="contain"
+                      aspectRatio="1 / 1"
+                      className="h-full w-full"
                     />
                   </div>
                   <div className="min-w-0 flex-1">

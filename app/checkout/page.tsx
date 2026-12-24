@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, formatPrice, getErrorMessage, getImageUrl } from '@/services/api';
 import { getToken } from '@/services/auth.service';
 import { clearCart, getCartItems } from '@/services/cart.service';
+import UniversalImage from '@/components/ui/UniversalImage';
 import { createOrder, previewPromoCode, type PromoPreviewResponse } from '@/services/order.service';
 import { getMyProfile } from '@/services/user.service';
 import LocationPicker, { type LocationValue } from '@/components/LocationPicker';
@@ -22,7 +23,7 @@ import {
 } from '@/utils/checkout-payment';
 
 
-const placeholder = 'https://via.placeholder.com/120x90?text=Carpet';
+const placeholder = '/images/placeholder-carpet.svg';
 const UZ_PHONE_REGEX = /^\+998\d{9}$/;
 const isInTashkentBounds = (lat: number, lng: number) =>
   lat >= 41.1 && lat <= 41.45 && lng >= 69.1 && lng <= 69.45;
@@ -1316,10 +1317,13 @@ export default function CheckoutPage() {
                   return (
                     <div key={item.carpetId} className="flex items-center gap-3">
                       <div className="h-14 w-16 overflow-hidden rounded-xl border border-black/5 bg-white shadow-sm">
-                        <img
+                        <UniversalImage
                           src={item.image || placeholder}
                           alt={item.name}
-                          className="h-full w-full object-contain"
+                          mode="frame"
+                          fit="contain"
+                          aspectRatio="1 / 1"
+                          className="h-full w-full"
                         />
                       </div>
                       <div className="flex-1">
@@ -1366,10 +1370,13 @@ export default function CheckoutPage() {
                   </p>
                   {promoGiftImage ? (
                     <div className="mt-3 overflow-hidden rounded-xl border border-amber-200 bg-white">
-                      <img
+                      <UniversalImage
                         src={promoGiftImage}
                         alt={promoPreview.promo.giftName || 'Sovg\u2018a gilamcha'}
-                        className="h-44 w-full object-contain"
+                        mode="frame"
+                        fit="contain"
+                        aspectRatio="16 / 9"
+                        className="w-full"
                       />
                     </div>
                   ) : null}

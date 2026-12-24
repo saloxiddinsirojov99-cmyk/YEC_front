@@ -17,6 +17,7 @@ import { getPricePerM2 } from '@/utils/size';
 import type { CartItem } from '@/types/cart';
 import type { Carpet } from '@/types/carpet';
 import { useRef } from 'react';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 const parseCmInput = (val: string): number => {
   if (val === '') return 0;
@@ -91,6 +92,7 @@ function LengthMetrSelect({ value, options, placeholder, onChange }: LengthMetrS
 }
 
 export default function CartPage() {
+  const [mounted, setMounted] = useState(false);
   const [items, setItems] = useState<CartItem[]>([]);
   const [latestCarpets, setLatestCarpets] = useState<Record<string, Carpet>>({});
   const [loadingStock, setLoadingStock] = useState(true);
@@ -130,6 +132,8 @@ export default function CartPage() {
     }
   };
 
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     if (!getToken()) {
       setItems([]);
@@ -155,6 +159,15 @@ export default function CartPage() {
   );
   const hasOutOfStock = items.some((item) => latestCarpets[item.carpetId]?.stock === 0);
   const canPlanOrder = items.length > 0 && !loadingStock && !hasOutOfStock;
+
+  if (!mounted) {
+    return (
+      <div className="section-shell py-12">
+        <div className="h-10 w-40 animate-pulse rounded-xl bg-sand" />
+        <div className="mt-8 h-36 animate-pulse rounded-2xl bg-sand/60" />
+      </div>
+    );
+  }
 
   if (!getToken()) {
     return (
@@ -245,12 +258,14 @@ export default function CartPage() {
                   <div className="flex gap-4 sm:gap-6">
                     {/* Image Section */}
                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-sand group-hover:shadow-md sm:h-32 sm:w-44">
-                      <img
-                        src={(item.image || '/placeholder-carpet.jpg') as string}
+                      <UniversalImage
+                        src={item.image || '/images/placeholder-carpet.svg'}
                         alt={item.name}
-                        className={`h-full w-full object-contain transition-transform duration-500 group-hover:scale-110 ${
-                          isOutOfStock ? 'grayscale opacity-60' : ''
-                        }`}
+                        mode="frame"
+                        fit="contain"
+                        aspectRatio="1 / 1"
+                        className={`h-full w-full ${isOutOfStock ? 'grayscale opacity-60' : ''}`}
+                        imgClassName="transition-transform duration-500 group-hover:scale-110"
                       />
                       {isOutOfStock && (
                         <div className="absolute inset-0 flex items-center justify-center bg-red-900/10 backdrop-blur-[2px]">

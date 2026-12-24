@@ -9,6 +9,7 @@ import { getToken } from '@/services/auth.service';
 import { getOrderById, confirmOrderDelivery, cancelOrder, requestReturn } from '@/services/order.service';
 import type { Order } from '@/types/order';
 import Portal from '@/components/Portal';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 const statusColor: Record<string, string> = {
     PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-200',
@@ -322,10 +323,13 @@ export default function SingleOrderPage() {
                                 <div className="flex items-center gap-4">
                                     <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-sand bg-white shadow-sm flex items-center justify-center">
                                         {(item.carpetImage || (item.carpet?.images && item.carpet.images[0])) ? (
-                                            <img
-                                              src={item.carpetImage || item.carpet?.images?.[0]}
+                                            <UniversalImage
+                                              src={item.carpetImage || item.carpet?.images?.[0] || undefined}
                                               alt={item.carpetName || item.carpet?.name || 'Gilam'}
-                                              className="h-full w-full object-cover"
+                                              mode="frame"
+                                              fit="cover"
+                                              aspectRatio="1 / 1"
+                                              className="h-full w-full"
                                             />
                                         ) : (
                                             <div className="h-full w-full flex items-center justify-center text-xs text-ink/40">Rasm yo'q</div>

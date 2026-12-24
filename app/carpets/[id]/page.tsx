@@ -16,6 +16,7 @@ import { clampDiscountPercent, getDiscountedPrice } from '@/utils/price';
 import type { Carpet } from '@/types/carpet';
 import { getPrimaryCarpetImage, FALLBACK_CARPET_IMAGE, getOptimizedImageUrl, getOptimizedSrcSet } from '@/utils/carpet-image';
 import { getImageUrl } from '@/services/api';
+import UniversalImage from '@/components/ui/UniversalImage';
 import RollTermsModal from '@/components/RollTermsModal';
 import ProductBenefits from '@/components/ProductBenefits';
 import ProductDetailsModal from '@/components/ProductDetailsModal';
@@ -690,28 +691,22 @@ export default function CarpetDetailPage() {
             {/* The element itself sizes to the carpet (auto width/height +
                 max limits), so the visible box always equals the drawn rug:
                 no giant empty square and no stretching/cropping. */}
-            <img
+            <UniversalImage
               src={zoomOptimized ?? zoomImage}
               srcSet={zoomSrcSet}
               sizes="(max-width: 768px) 100vw, 640px"
               alt={carpet.name}
-              loading="eager"
-              decoding="async"
-              className={
+              priority
+              mode="natural"
+              className="flex items-center justify-center"
+              imgClassName={
                 isRoll
                   ? // Metraj rolls use their own stage: long fabric photos are
                     // tall, so they get a compact, fully centred frame.
-                    'block h-auto max-h-[42vh] w-auto max-w-full object-contain object-center transition-opacity duration-300 sm:max-h-[52vh]'
-                  : 'block h-auto max-h-[52vh] w-auto max-w-full object-contain transition-opacity duration-300 sm:max-h-[60vh]'
+                    'block h-auto max-h-[42vh] w-auto max-w-full object-contain object-center sm:max-h-[52vh]'
+                  : 'block h-auto max-h-[52vh] w-auto max-w-full object-contain sm:max-h-[60vh]'
               }
-              onError={(event) => {
-                const img = event.currentTarget;
-                if (img.dataset.fallbackApplied === '1') return;
-                img.dataset.fallbackApplied = '1';
-                img.removeAttribute('srcset');
-                img.src = zoomImage;
-              }}
-              {...({ fetchPriority: 'high' } as any)}
+              fallbackSrc={zoomImage}
             />
             {discountPercent > 0 && (
               <span className="absolute top-4 left-4 bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
@@ -730,16 +725,17 @@ export default function CarpetDetailPage() {
                     activeImage === idx ? 'border-primary ring-4 ring-primary/10' : 'border-transparent opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <img
+                  <UniversalImage
                     src={getOptimizedImageUrl(img, 160) ?? img}
                     srcSet={getOptimizedSrcSet(img, [96, 160, 240])}
                     sizes="80px"
-                    className="h-full w-full object-cover"
                     alt={`Thumb ${idx}`}
+                    mode="frame"
+                    fit="cover"
+                    aspectRatio="1 / 1"
+                    className="h-full w-full"
                     width={80}
                     height={80}
-                    loading="lazy"
-                    decoding="async"
                   />
                 </button>
               ))}
@@ -812,20 +808,19 @@ export default function CarpetDetailPage() {
                           title={design.name}
                           aria-label={`Tanlash: ${design.name}`}
                         >
-                          <img
+                          <UniversalImage
                             src={getOptimizedImageUrl(imageUrl, 160) ?? imageUrl}
                             srcSet={getOptimizedSrcSet(imageUrl, [96, 160, 240])}
                             sizes="96px"
                             alt={design.name}
+                            mode="frame"
+                            fit="cover"
+                            aspectRatio="1 / 1"
+                            fallbackSrc={imageUrl}
+                            className="h-full w-full"
+                            imgClassName="rounded-md"
                             width={96}
                             height={96}
-                            onError={(e) => {
-                              e.currentTarget.src = FALLBACK_CARPET_IMAGE;
-                            }}
-                            className="w-full h-full object-cover rounded-md"
-                            loading="lazy"
-                            decoding="async"
-                            {...({ fetchPriority: 'low' } as any)}
                           />
                           
                           {/* Active badge */}
@@ -1434,10 +1429,12 @@ export default function CarpetDetailPage() {
                 }}
                 onMouseLeave={() => setZoomOrigin('50% 50%')}
               >
-                <img
+                <UniversalImage
                   src={zoomOptimized ?? zoomImage}
                   alt={`${carpet.name} zoom`}
-                  className={`max-h-full max-w-full bg-white object-contain transition-transform duration-300 rounded-lg shadow-2xl ${
+                  mode="natural"
+                  className="flex h-full w-full items-center justify-center"
+                  imgClassName={`max-h-full max-w-full rounded-lg bg-white object-contain shadow-2xl transition-transform duration-300 ${
                     zoomLevel > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
                   }`}
                   style={{

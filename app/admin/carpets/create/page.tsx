@@ -16,6 +16,7 @@ import { getCollectionImageFromDesignCode } from '@/utils/carpet-image';
 import { parseAreaFromSize, parseDimensionsFromSize } from '@/utils/size';
 import { buildCreatePayload, buildUpdatePayload } from '@/utils/carpet-mapper';
 import SearchableSelect from '@/components/admin/SearchableSelect';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 const PRAYER_MAT_CATEGORY_NAME = 'Joynamoz';
 const OVAL_CARPET_CATEGORY_NAME = 'Ovalni gilamlar';
@@ -1461,10 +1462,13 @@ export default function CreateAdminCarpetPage() {
                   key={`${url}-${idx}`}
                   className="relative group aspect-square rounded-2xl border border-sand overflow-hidden shadow-soft bg-white"
                 >
-                  <img
+                  <UniversalImage
                     src={url.startsWith('blob:') ? url : getImageUrl(url) || url}
-                    className="w-full h-full object-cover"
                     alt="Preview"
+                    mode="frame"
+                    fit="cover"
+                    aspectRatio="1 / 1"
+                    className="h-full w-full"
                   />
                   {idx === 0 && (
                     <div className="absolute top-1 left-1 bg-primary text-white text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow">
@@ -1716,10 +1720,13 @@ export default function CreateAdminCarpetPage() {
                                 key={pIdx}
                                 className="relative w-14 h-14 rounded-xl overflow-hidden border border-sand shrink-0 shadow-2xs"
                               >
-                                <img
+                                <UniversalImage
                                   src={url}
                                   alt="Preview"
-                                  className="w-full h-full object-cover"
+                                  mode="frame"
+                                  fit="cover"
+                                  aspectRatio="1 / 1"
+                                  className="h-full w-full"
                                 />
                               </div>
                             ))}

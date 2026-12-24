@@ -10,6 +10,7 @@ import CarpetList from '@/components/CarpetList';
 import type { Carpet, Category } from '@/types/carpet';
 import { getImageUrl } from '@/services/api';
 import { getPrimaryCarpetImage } from '@/utils/carpet-image';
+import UniversalImage from '@/components/ui/UniversalImage';
 
 const FALLBACK_CATEGORY_IMAGE =
   'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80';
@@ -109,12 +110,14 @@ export default function MobileHomeView({
 
             {heroImage ? (
               <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-white/95 p-1 shadow-md">
-                <img
+                <UniversalImage
                   src={heroImage}
                   alt={activeHero?.name || 'YEC Market'}
-                  fetchPriority="high"
-                  loading="eager"
-                  className="h-full w-full rounded-lg object-contain"
+                  mode="frame"
+                  fit="contain"
+                  aspectRatio="3 / 4"
+                  priority
+                  className="h-full w-full rounded-lg"
                 />
               </div>
             ) : (
@@ -223,11 +226,14 @@ export default function MobileHomeView({
                   className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm active:scale-[0.98]"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                    <img
+                    <UniversalImage
                       src={thumbUrl}
                       alt={cat.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      mode="frame"
+                      fit="cover"
+                      aspectRatio="4 / 3"
+                      className="h-full w-full"
+                      imgClassName="transition-transform duration-300 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                   </div>
