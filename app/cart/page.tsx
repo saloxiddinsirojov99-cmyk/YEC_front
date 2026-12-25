@@ -13,6 +13,7 @@ import {
   updateCartItemSize,
 } from '@/services/cart.service';
 import { getCarpetById } from '@/services/carpet.service';
+import { isCartItemOutOfStock } from '@/utils/cart-stock';
 import { getPricePerM2 } from '@/utils/size';
 import type { CartItem } from '@/types/cart';
 import type { Carpet } from '@/types/carpet';
@@ -157,7 +158,9 @@ export default function CartPage() {
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items],
   );
-  const hasOutOfStock = items.some((item) => latestCarpets[item.carpetId]?.stock === 0);
+  const hasOutOfStock = items.some((item) =>
+    isCartItemOutOfStock(item, latestCarpets[item.carpetId], items),
+  );
   const canPlanOrder = items.length > 0 && !loadingStock && !hasOutOfStock;
 
   if (!mounted) {
@@ -232,7 +235,7 @@ export default function CartPage() {
           <section className="space-y-6 fade-up stagger-3">
             {items.map((item) => {
               const carpet = latestCarpets[item.carpetId];
-              const isOutOfStock = carpet && carpet.stock === 0;
+              const isOutOfStock = isCartItemOutOfStock(item, carpet, items);
               const pricePerM2 = item.size ? getPricePerM2(item.price, item.size) : null;
               const maxQty = carpet?.stock || 99;
 
