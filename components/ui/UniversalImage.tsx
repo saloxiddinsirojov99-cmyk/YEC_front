@@ -1,15 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEventHandler, SyntheticEvent } from 'react';
+import {
+  INITIAL_IMAGE_LOAD_STATE,
+  advanceImageOnError,
+  buildImageSourceChain,
+  resolveImageSrc,
+} from '@/utils/universal-image-logic';
+import type { ImageLoadState } from '@/utils/universal-image-logic';
 
 type ImageMode = 'natural' | 'frame';
 type ImageFit = 'contain' | 'cover';
 
 type UniversalImageProps = {
-  /** Primary image URL. */
+  /** Primary image URL (optimized URL when the optimizer is enabled). */
   src?: string | null;
-  /** Tried after `src` fails, before the placeholder. */
+  /** Tried after `src` and its retries fail, before the placeholder. */
   fallbackSrc?: string | null;
   /** Local placeholder used when every candidate fails. */
   placeholderSrc?: string;
@@ -52,9 +59,9 @@ const DEFAULT_PLACEHOLDER = '/images/placeholder-carpet.svg';
  * Universal image container.
  *
  * Renders a product image without distortion (`object-contain`) and without
- * white letterbox gaps: the container adopts the image's natural aspect ratio
- * as soon as it loads. A fallback chain (`src` -> `fallbackSrc` -> placeholder)
- * prevents broken images, and a fade-in hides the swap.
+ * white letterbox gaps. Transient load errors get at most two bounded retries
+ * with backoff before advancing `src` -> `fallbackSrc` -> `placeholderSrc`.
+ * Every image has isolated state, so one failure never blocks the others.
  */
 export default function UniversalImage({
   src,
@@ -80,72 +87,99 @@ export default function UniversalImage({
   onError,
   onClick,
 }: UniversalImageProps) {
-  const [currentSrc, setCurrentSrc] = useState<string | null>(src ?? null);
+  const chain = useMemo(
+    () => buildImageSourceChain(src, fallbackSrc, placeholderSrc),
+    [src, fallbackSrc, placeholderSrc],
+  );
+  const [state, setState] = useState<ImageLoadState>(INITIAL_IMAGE_LOAD_STATE);
+  const currentSrc = resolveImageSrc(chain, state);
   const [ratio, setRatio] = useState<string>(aspectRatio);
-  const [loaded, setLoaded] = useState(false);
-  const exhausted = useRef(false);
+  const stateRef = useRef<ImageLoadState>(state);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handledErrorRef = useRef<string | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
+  const commitState = useCallback((next: ImageLoadState) => {
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  // Reset loading, error, retry count and pending timers when the source changes.
   useEffect(() => {
-    setCurrentSrc(src ?? null);
+    clearTimer();
+    handledErrorRef.current = null;
+    commitState(INITIAL_IMAGE_LOAD_STATE);
     setRatio(aspectRatio);
-    setLoaded(false);
-    exhausted.current = false;
-  }, [src, fallbackSrc, aspectRatio]);
+  }, [src, fallbackSrc, placeholderSrc, aspectRatio, clearTimer, commitState]);
+
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const markLoaded = (img: HTMLImageElement) => {
     if (mode === 'frame' && fit === 'contain' && img.naturalWidth > 0 && img.naturalHeight > 0) {
       setRatio(`${img.naturalWidth} / ${img.naturalHeight}`);
     }
-    setLoaded(true);
+    commitState({ ...stateRef.current, loaded: true, failed: false });
   };
 
-  const advanceFallback = (): boolean => {
-    if (exhausted.current) return false;
-    if (fallbackSrc && currentSrc !== fallbackSrc) {
-      setCurrentSrc(fallbackSrc);
-      return true;
-    }
-    if (currentSrc !== placeholderSrc) {
-      setCurrentSrc(placeholderSrc);
-      return true;
-    }
-    exhausted.current = true;
-    setLoaded(true);
-    return false;
-  };
+  const scheduleNextFailure = useCallback(() => {
+    const current = stateRef.current;
+    const currentUrl = resolveImageSrc(chain, current) ?? '';
+    const errorKey = `${currentUrl}|${current.sourceIndex}|${current.retryCount}`;
+    if (handledErrorRef.current === errorKey) return;
+    handledErrorRef.current = errorKey;
 
-  const handleError = () => {
-    if (advanceFallback()) return;
-    onError?.();
-  };
+    clearTimer();
+    const step = advanceImageOnError(chain, current);
+    if (!step) {
+      commitState({ ...current, loaded: true, failed: true });
+      onError?.();
+      return;
+    }
+    if (step.delayMs === 0) {
+      commitState(step.next);
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      commitState(step.next);
+    }, step.delayMs);
+  }, [chain, clearTimer, commitState, onError]);
+
+  const handleError = () => scheduleNextFailure();
 
   const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    clearTimer();
     markLoaded(event.currentTarget);
     onLoad?.();
   };
 
-  // A cached image can finish loading before React hydrates and attaches
-  // onLoad, which would leave it invisible (opacity-0) and the frame at its
-  // initial ratio. Sync from the element itself once mounted.
+  // A cached image (or one that failed before hydration) can complete before
+  // React attaches onLoad/onError. Sync from the element itself once mounted.
   useEffect(() => {
     const img = imgRef.current;
     if (!img || !img.complete) return;
     if (img.naturalWidth > 0) {
       markLoaded(img);
       onLoad?.();
-    } else if (currentSrc) {
-      if (!advanceFallback()) onError?.();
+    } else {
+      scheduleNextFailure();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentSrc, mode, fit, fallbackSrc, aspectRatio]);
+  }, [currentSrc, mode, fit, fallbackSrc, placeholderSrc, aspectRatio]);
 
   const frame = mode === 'frame';
   const fitClass = fit === 'cover' ? 'object-cover' : 'object-contain';
   const resolvedLoading = loading ?? (priority ? 'eager' : 'lazy');
   const resolvedFetchPriority = fetchPriority ?? (priority ? 'high' : 'low');
   const resolvedDecoding = decoding ?? (priority ? 'sync' : 'async');
-  const isPrimarySource = currentSrc === src;
+  const isPrimarySource = state.sourceIndex === 0 && state.retryCount === 0;
 
   return (
     <div
@@ -172,10 +206,10 @@ export default function UniversalImage({
           className={
             frame
               ? `absolute inset-0 block h-full w-full ${fitClass} transition-opacity duration-300 ${
-                  loaded ? 'opacity-100' : 'opacity-0'
+                  state.loaded ? 'opacity-100' : 'opacity-0'
                 } ${imgClassName ?? ''}`
               : `block h-auto max-w-full ${fitClass} transition-opacity duration-300 ${
-                  loaded ? 'opacity-100' : 'opacity-0'
+                  state.loaded ? 'opacity-100' : 'opacity-0'
                 } ${imgClassName ?? ''}`
           }
         />

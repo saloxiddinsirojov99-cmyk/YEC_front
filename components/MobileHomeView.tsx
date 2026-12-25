@@ -168,7 +168,7 @@ export default function MobileHomeView({
           <CarpetList
             carpets={latestCarpets.slice(0, 6)}
             loading={loading && latestCarpets.length === 0}
-            priorityCount={2}
+            priorityCount={1}
           />
         </div>
       </section>

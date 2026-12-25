@@ -346,7 +346,7 @@ export default function HomePage() {
               Barchasini ko'rish <span>-&gt;</span>
             </Link>
           </SectionHeading>
-          <CarpetList carpets={latestCarpets} loading={loading} priorityCount={4} emptyText="Yangi gilamlar topilmadi." />
+          <CarpetList carpets={latestCarpets} loading={loading} priorityCount={1} emptyText="Yangi gilamlar topilmadi." />
         </SectionReveal>
       </section>
 
