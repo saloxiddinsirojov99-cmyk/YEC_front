@@ -20,6 +20,7 @@ export interface CarpetFormState {
   weightKg?: string;
   pileHeight?: string;
   barcode?: string;
+  patternType?: 'HTECH' | 'GULLIK' | 'UNSURE';
 }
 /**
  * Helper to clean and format optional fields.
@@ -179,6 +180,7 @@ export function buildCreatePayload(form: CarpetFormState): Record<string, any> {
     weightKg: form.weightKg,
     pileHeight: form.pileHeight,
     barcode: form.barcode,
+    patternType: isRoll ? form.patternType : undefined,
   };
 
   return sanitizePayload(normalizeNumbers(rawPayload));
@@ -217,6 +219,7 @@ export function buildUpdatePayload(form: CarpetFormState): Record<string, any> {
     weightKg: form.weightKg,
     pileHeight: form.pileHeight,
     barcode: form.barcode,
+    patternType: isRoll ? form.patternType : undefined,
   };
 
   if (!isRoll) {

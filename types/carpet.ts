@@ -74,6 +74,7 @@ export type Carpet = {
   lengthMm?: number;
   weightKg?: number | string | null;
   pileHeight?: number | null;
+  patternType?: 'HTECH' | 'GULLIK' | 'UNSURE' | null;
   createdAt: string;
 };
 

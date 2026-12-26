@@ -110,6 +110,7 @@ export default function CreateAdminCarpetPage() {
   const [showInHero, setShowInHero] = useState(false);
   const [designCode, setDesignCode] = useState('');
   const [categoryId, setCategoryId] = useState(initialCategoryId);
+  const [patternType, setPatternType] = useState<'HTECH' | 'GULLIK' | 'UNSURE' | ''>('');
 
   const [m2LookupLoading, setM2LookupLoading] = useState(false);
   const [m2LookupDone, setM2LookupDone] = useState(false);
@@ -446,6 +447,18 @@ export default function CreateAdminCarpetPage() {
             ? String(existing.pileHeight)
             : '',
         );
+        if (nextType === 'roll') {
+          const savedPattern = existing.patternType;
+          setPatternType(
+            savedPattern === 'HTECH' ||
+              savedPattern === 'GULLIK' ||
+              savedPattern === 'UNSURE'
+              ? savedPattern
+              : '',
+          );
+        } else {
+          setPatternType('');
+        }
         // In edit mode, disable auto-overwrite so the admin's edits are not wiped
         setMaterialAutoManaged(false);
         
@@ -789,6 +802,11 @@ export default function CreateAdminCarpetPage() {
         setLoading(false);
         return;
       }
+      if (isRoll && !isEditMode && (patternType !== 'HTECH' && patternType !== 'GULLIK')) {
+        showToast('error', 'METRAJ gilam uchun naqsh turini tanlang (HTECH yoki Gullik).');
+        setLoading(false);
+        return;
+      }
 
       // Barcode uniqueness pre-flight check
       if (!isEditMode && finalBarcode) {
@@ -934,6 +952,7 @@ export default function CreateAdminCarpetPage() {
         weightKg: weightKg || undefined,
         pileHeight: pileHeight || undefined,
         barcode: finalBarcode || undefined,
+        patternType: isRoll ? patternType || undefined : undefined,
       };
 
       console.log('Sending Form State:', formState);
@@ -1184,6 +1203,24 @@ export default function CreateAdminCarpetPage() {
               <p className="text-[10px] text-ink/40 mt-1">
                 Kiritilgan o&apos;lchamlar bo&apos;yicha umumiy maydon hisoblab chiqariladi.
               </p>
+            </div>
+            <div className="space-y-1 md:col-span-2">
+              <label className="block text-xs font-bold text-ink/50 uppercase tracking-wider">
+                Naqsh turi {!isEditMode && <span className="text-red-500">*</span>}
+              </label>
+              <select
+                className="input-field"
+                value={patternType}
+                onChange={(e) =>
+                  setPatternType(e.target.value as 'HTECH' | 'GULLIK' | 'UNSURE' | '')
+                }
+                required={!isEditMode}
+              >
+                <option value="">{isEditMode ? '-- Tanlanmagan --' : '-- Naqsh turini tanlang --'}</option>
+                <option value="HTECH">HTECH</option>
+                <option value="GULLIK">Gullik</option>
+                {isEditMode && <option value="UNSURE">Unsure</option>}
+              </select>
             </div>
           </>
         ) : (
