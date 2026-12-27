@@ -22,6 +22,10 @@ type Props = {
   maxItems?: number;
   /** Optional override for the widest card on large screens. */
   maxSlideWidth?: number;
+  /** Price fallback for ROLL cards without a real price. */
+  priceFallback?: string;
+  /** Hide the "Material" row when empty. */
+  hideEmptyMaterial?: boolean;
 };
 
 const AUTO_MS = 3000;
@@ -39,6 +43,8 @@ export default function MostSearchedShowcase({
   perViewMobile = 2,
   maxItems = 10,
   maxSlideWidth,
+  priceFallback,
+  hideEmptyMaterial = false,
 }: Props) {
   const isDesktop = variant === 'desktop';
   const shellClass =
@@ -288,7 +294,11 @@ export default function MostSearchedShowcase({
         ) : n === 1 ? (
           <div className={`${isDesktop ? '' : 'px-3'} flex`}>
             <div className="w-full max-w-[280px] shrink-0 px-1.5">
-              <CarpetCard carpet={items[0]} />
+              <CarpetCard
+                carpet={items[0]}
+                priceFallback={priceFallback}
+                hideEmptyMaterial={hideEmptyMaterial}
+              />
             </div>
           </div>
         ) : (
@@ -328,7 +338,11 @@ export default function MostSearchedShowcase({
                   className="shrink-0 px-1.5"
                   style={{ width: slideW > 0 ? `${slideW}px` : `${100 / perView}%` }}
                 >
-                  <CarpetCard carpet={carpet} />
+                  <CarpetCard
+                    carpet={carpet}
+                    priceFallback={priceFallback}
+                    hideEmptyMaterial={hideEmptyMaterial}
+                  />
                 </div>
               ))}
             </div>

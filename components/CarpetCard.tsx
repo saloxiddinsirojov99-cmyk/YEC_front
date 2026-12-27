@@ -27,9 +27,18 @@ import ConfirmDeleteModal from '@/components/ConfirmDeleteModal';
 type Props = {
   carpet: Carpet & { likes?: number }; // Fallback optional likes just in case
   priority?: boolean;
+  /** Optional text shown instead of 0 for ROLL cards without a price. */
+  priceFallback?: string;
+  /** Hide the "Material" row when the value is empty. */
+  hideEmptyMaterial?: boolean;
 };
 
-export default function CarpetCard({ carpet, priority = false }: Props) {
+export default function CarpetCard({
+  carpet,
+  priority = false,
+  priceFallback,
+  hideEmptyMaterial = false,
+}: Props) {
   const router = useRouter();
   const [showToast, setShowToast] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -47,7 +56,13 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
   
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const discountPercent = clampDiscountPercent(carpet.discountPercent);
-  const discountedPrice = getDiscountedPrice(carpet.price, discountPercent);
+  const rollM2Price = Number(
+    (carpet as any).rollInventories?.find(
+      (r: any) => Number(r.pricePerM2) > 0,
+    )?.pricePerM2 ?? 0,
+  );
+  const baseRollPrice = Number(carpet.price) > 0 ? Number(carpet.price) : rollM2Price;
+  const discountedPrice = getDiscountedPrice(baseRollPrice, discountPercent);
   // The list API does not always return `type` / `productType`, so the
   // presence of roll inventories is the third (and most reliable) signal that
   // a carpet is a metraj roll.
@@ -404,7 +419,11 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
         <div className="mt-auto flex flex-col gap-2 sm:gap-4">
           <div className="flex items-end justify-between gap-2">
             <div className="min-w-0 flex-1">
-              {resolvedStock <= 0 ? (
+              {isRoll && priceFallback && discountedPrice <= 0 ? (
+                <p className="whitespace-nowrap text-[14px] font-bold leading-tight tracking-tight text-ink/70 sm:text-2xl">
+                  {priceFallback}
+                </p>
+              ) : resolvedStock <= 0 ? (
                 <p className="text-sm font-bold tracking-tight text-ink/20 line-through sm:text-2xl">
                   {formatPrice(carpet.price)}{isRoll ? ' / m²' : ''}
                 </p>
@@ -415,9 +434,9 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
                       {formatPrice(Math.round(pricePerM2))}/m²
                     </p>
                   ) : null}
-                  {discountPercent > 0 ? (
+                  {discountPercent > 0 && discountedPrice > 0 ? (
                     <p className="max-w-full truncate whitespace-nowrap text-[10px] font-bold text-ink/30 line-through decoration-red-500 sm:text-sm lg:text-base">
-                      {formatPrice(carpet.price)}{isRoll ? ' / m²' : ''}
+                      {formatPrice(baseRollPrice)}{isRoll ? ' / m²' : ''}
                     </p>
                   ) : null}
                   <p className="whitespace-nowrap text-[14px] font-black leading-tight tracking-tight tabular-nums text-ink sm:text-3xl lg:text-[2.15rem]">
@@ -428,11 +447,13 @@ export default function CarpetCard({ carpet, priority = false }: Props) {
             </div>
           </div>
 
-          <div className={`${isPrayer ? 'block' : 'hidden'} sm:block space-y-1`}>
-            <p className="text-[10px] font-semibold tracking-wider uppercase text-ink/50 sm:text-xs sm:tracking-widest sm:text-ink/40 line-clamp-1">
-              Material: {carpet.material}
-            </p>
-          </div>
+          {(!hideEmptyMaterial || (carpet.material ?? '').trim().length > 0) && (
+            <div className={`${isPrayer ? 'block' : 'hidden'} sm:block space-y-1`}>
+              <p className="text-[10px] font-semibold tracking-wider uppercase text-ink/50 sm:text-xs sm:tracking-widest sm:text-ink/40 line-clamp-1">
+                Material: {carpet.material}
+              </p>
+            </div>
+          )}
 
           <div className="mt-1 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:gap-3">
             <button

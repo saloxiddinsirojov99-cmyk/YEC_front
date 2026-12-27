@@ -28,6 +28,8 @@ export default function SameDimensionRecommendations({ carpetId }: Props) {
         title="Shunga o'xshash gilamlar"
         eyebrow="Bir xil o'lcham"
         subtitle="Aynan shu o'lchamdagi boshqa dizaynlar."
+        priceFallback="Narx so'rov bo'yicha"
+        hideEmptyMaterial
       />
     </div>
   );
