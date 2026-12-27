@@ -285,6 +285,12 @@ export default function MostSearchedShowcase({
           </div>
         ) : items.length === 0 ? (
           <p className="px-3 text-sm text-[#7c6b4d]">Hozircha gilamlar topilmadi.</p>
+        ) : n === 1 ? (
+          <div className={`${isDesktop ? '' : 'px-3'} flex`}>
+            <div className="w-full max-w-[280px] shrink-0 px-1.5">
+              <CarpetCard carpet={items[0]} />
+            </div>
+          </div>
         ) : (
           <div
             ref={containerRef}
