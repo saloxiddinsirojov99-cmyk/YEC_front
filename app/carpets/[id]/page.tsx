@@ -584,6 +584,14 @@ export default function CarpetDetailPage() {
     (carpet as any).productType === 'METRAJ' ||
     (carpet.rollInventories?.length ?? 0) > 0;
 
+  // Show pattern badge only for classified METRAJ carpets (hide UNSURE/empty).
+  const patternBadge =
+    isRoll && carpet.patternType === 'HTECH'
+      ? 'HTECH'
+      : isRoll && carpet.patternType === 'GULLIK'
+        ? 'Gullik'
+        : null;
+
   // Find the selected roll inventory variant matching the selected width
   const selectedVariant = isRoll
     ? carpet.rollInventories?.find((r) => r.widthCm === selectedWidth)
@@ -879,6 +887,11 @@ export default function CarpetDetailPage() {
 
             <h1 className="mt-3 font-serif text-3xl md:text-4xl text-ink font-bold leading-tight flex flex-wrap items-center gap-3">
               {carpet.name}
+              {patternBadge && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-xs font-bold px-3 py-1 border border-primary/20">
+                  🎨 {patternBadge}
+                </span>
+              )}
               {(carpet.type === 'RETURN_ROLL' || carpet.type === 'RETURN_READY') && (
                 <span 
                   className="inline-flex items-center gap-1 bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-bold px-3 py-1 rounded-full border border-orange-200 cursor-help transition"
