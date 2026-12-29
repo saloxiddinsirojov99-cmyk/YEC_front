@@ -29,16 +29,11 @@ import {
 } from 'lucide-react';
 import ConfirmLogoutModal from '@/components/ConfirmLogoutModal';
 
-const roomPlanLink = process.env.NEXT_PUBLIC_ROOM_PLAN_ENABLED === 'true'
-  ? [{ href: '/room-plan', label: 'Xona rejasi' }]
-  : [];
-
 const guestLinks = [
   { href: '/', label: 'Bosh sahifa' },
   { href: '/carpets', label: 'Qidiruv' },
   { href: '/joynamozlar', label: 'Joynamozlar' },
   { href: '/metraj-gilamlar', label: 'Metraj' },
-  ...roomPlanLink,
   { href: '/about', label: 'Biz haqimizda' },
   { href: '/contact', label: 'Aloqa uchun' },
   { href: '/login', label: 'Kirish' },
@@ -50,7 +45,6 @@ const userLinks = [
   { href: '/carpets', label: 'Qidiruv' },
   { href: '/joynamozlar', label: 'Joynamozlar' },
   { href: '/metraj-gilamlar', label: 'Metraj' },
-  ...roomPlanLink,
   { href: '/sevimlilar', label: 'Sevimlilar' },
   { href: '/cart', label: 'Savat' },
   { href: '/orders', label: 'Buyurtmalarim' },
