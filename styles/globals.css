@@ -718,3 +718,14 @@
     repeating-linear-gradient(0deg, rgba(13, 148, 136, 0.035) 0 1px, transparent 1px 40px);
   background-position: bottom left, left center;
 }
+
+/* Touch drawing surface: every child (rect, text, path) must opt out of
+   browser panning/zooming, otherwise the hit target keeps touch-action:auto. */
+.rp-touch-surface,
+.rp-touch-surface * {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: contain;
+}
